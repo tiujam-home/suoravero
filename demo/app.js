@@ -50,7 +50,7 @@
     const rest = TOTAL - sum(arr);
     // Lukittu osuus suhteessa 10 pisteeseen: share / (1 - share) * 10.
     const ls = LEVELS[lvl].locked.share, lockFlex = ls / (1 - ls) * TOTAL;
-    return `<div class="stack"${h ? ` style="height:${h}px"` : ''}>${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" title="Pakolliset menot (lukittu)"></i>` : ''}${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
+    return `<div class="stack"${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" title="Pakolliset menot (lukittu)"></i>` : ''}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
   };
   const statusChip = lvl => state.confirmed[lvl]
     ? '<span class="chip done">✓ Vahvistettu</span>'
@@ -121,7 +121,6 @@
         <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>${used(lvl)} / 10 jaettu · 1 p = ${eur(per)}</div>
         <div class="dots" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < used(lvl) ? '' : 'e'}"></i>`).join('')}</div>
       </section>
-      ${lockedCard(lvl)}
       <section class="cats">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
@@ -134,6 +133,7 @@
           </span>
         </div>`).join('')}
       </section>
+      ${lockedCard(lvl)}
       ${state.confirmed[lvl] ? tip('M4 12.5l5 5L20 6.5', 'Tämä jako on vahvistettu. Jos muutat sitä, vahvista uudelleen.') : ''}
     </main>
     <div class="foot">
@@ -228,8 +228,8 @@
       <section class="card">
         <h2 class="h2">Kansan budjetti vs. nykyinen</h2>
         <div class="cmp">
-          <span class="n lockn">${svg(lockIcon, 'currentColor', 13)}Pakolliset</span><span class="b"><i class="l" style="width:${ls * 100 / max * 100}%"></i><i class="l" style="width:${ls * 100 / max * 100}%"></i></span><span class="v lockn">${pct(ls * 100)}</span>
           ${rows.map(r => `<span class="n" title="${r.c.name}">${r.c.name.split(/,| ja /)[0]}</span><span class="b"><i class="k" style="width:${r.f / max * 100}%"></i><i class="t" style="width:${r.cur / max * 100}%"></i></span><span class="v">${pct(r.f)}</span>`).join('')}
+          <span class="n lockn">${svg(lockIcon, 'currentColor', 13)}Pakolliset</span><span class="b"><i class="l" style="width:${ls * 100 / max * 100}%"></i><i class="l" style="width:${ls * 100 / max * 100}%"></i></span><span class="v lockn">${pct(ls * 100)}</span>
         </div>
         <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan budjetti</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span><span><i style="background:#B9C2B7"></i>Lukittu</span></div>
         <p class="note">Osuudet kaikista ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista. Pakolliset menot (${pct(ls * 100)}) ovat lukittuja, joten ne ovat samat molemmissa.</p>
