@@ -40,6 +40,18 @@
     const segs = colors.map((c, i) => `<path d="M${p(i * 36 + 3.5)}A17 17 0 0 1 ${p(i * 36 + 32.5)}" fill="none" stroke="${c}" stroke-width="9"/>`).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#F3F7F1"/>${segs}<circle cx="32" cy="32" r="5" fill="#006600"/></svg>`;
   };
+  // Pisteympyrä: kymmenen siivua kuten logossa, jaetut pisteet kategorioiden väreissä.
+  const pointRing = (lvl, size) => {
+    const a = state.alloc[lvl], cats = LEVELS[lvl].cats, r = left(lvl);
+    const fills = cats.flatMap((c, i) => Array(a[i]).fill(PALETTE[c.c].bar));
+    const p = deg => { const t = (deg - 90) * Math.PI / 180; return `${(50 + 38 * Math.cos(t)).toFixed(2)} ${(50 + 38 * Math.sin(t)).toFixed(2)}`; };
+    const segs = Array.from({ length: TOTAL }, (_, i) =>
+      `<path d="M${p(i * 36 + 3)}A38 38 0 0 1 ${p(i * 36 + 33)}" fill="none" stroke="${fills[i] || '#E4E9E2'}" stroke-width="14"/>`).join('');
+    const center = r
+      ? `<text x="50" y="52" text-anchor="middle" font-size="26" font-weight="700" fill="#1F2A1F">${r}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="#5E665E">jäljellä</text>`
+      : `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
+  };
   const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(56)}</div><div class="name">${title}<small>${small}</small></div></header>`;
   const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title">${title}</h1></header>`;
   const seg = (lvl, base) => `<div class="seg" role="tablist">${Object.keys(LEVELS).map(k =>
@@ -118,8 +130,10 @@
     <main>
       ${seg(lvl, 'jako')}
       <section class="card budget" aria-live="polite">
-        <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>${used(lvl)} / 10 jaettu · 1 p = ${eur(per)}</div>
-        <div class="dots" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < used(lvl) ? '' : 'e'}"></i>`).join('')}</div>
+        ${pointRing(lvl, 96)}
+        <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>
+          <span>${used(lvl)} / 10 jaettu</span>
+          <span class="per">1 piste = <strong>${eur(per)}</strong></span></div>
       </section>
       <section class="cats">
         ${L.cats.map((c, i) => `
