@@ -117,7 +117,19 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .cat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
 .cat .t{flex:1;min-width:0}
 .cat .t b{display:block;font-size:15.5px;font-weight:600;line-height:1.25;margin-bottom:2px}
-.cat .t span{font-size:14px;color:var(--ink-2)}
+.cat .t .fig{display:block;font-size:14px;color:var(--ink-2)}
+/* Rivi: kuvake, nimi ja stepperi ylhäällä; sinä vs nyt -palkit koko leveydellä alla */
+.cats .cat{display:grid;grid-template-columns:34px minmax(0,1fr) auto;row-gap:8px}
+/* Haamupisteet: omat pisteet täytettyinä palloina, nykyinen osuus haaleana alueena niiden takana */
+.ghostrow{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pts{position:relative;display:flex;gap:5px;padding:3px}
+.pts i{position:relative;width:14px;height:14px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #CBD4C9;display:block;transition:background .15s}
+.pts .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;border:1.5px dashed;opacity:.9}
+.ghostrow .nw{font-size:13px;color:#6F786E;white-space:nowrap}
+.cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:14px;color:var(--ink-2)}
+.cats-hint span{display:flex;align-items:center;gap:6px}
+.cats-hint .dot{width:12px;height:12px;border-radius:50%;background:var(--green-500)}
+.cats-hint .gh{width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
 .cat.zero .t b{color:var(--ink-2);font-weight:500}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
@@ -172,3 +184,5 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .toast{position:fixed;left:50%;top:calc(48px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);white-space:nowrap;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .center{text-align:center}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+h1[tabindex="-1"]:focus{outline:none}

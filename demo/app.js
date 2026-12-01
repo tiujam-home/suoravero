@@ -53,7 +53,7 @@
     return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
   };
   const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(56)}</div><div class="name">${title}<small>${small}</small></div></header>`;
-  const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title">${title}</h1></header>`;
+  const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title" tabindex="-1">${title}</h1></header>`;
   const seg = (lvl, base) => `<div class="seg" role="tablist">${Object.keys(LEVELS).map(k =>
     `<button role="tab" aria-selected="${k === lvl}" class="${k === lvl ? 'on' : ''}" data-go="${base}/${k}">${k === 'kunta' ? 'Kunta · ' + DEMO.municipality : LEVELS[k].label}</button>`).join('')}</div>`;
   const tip = (d, html) => `<div class="tip">${svg(d, 'currentColor', 18)}<span>${html}</span></div>`;
@@ -95,7 +95,7 @@
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     return `${brand('Suora veroäänestys', 'Konseptidemo. Luvut ovat esimerkkejä')}
     <main>
-      <div><h1 class="hello">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
+      <div><h1 class="hello" tabindex="-1">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
       ${Object.keys(LEVELS).map(l => `
       <button class="card vote" data-go="jako/${l}">
@@ -124,26 +124,38 @@
       </section>`;
   };
 
+  // Haamupisteet: 10 pistepalloa, nykyinen osuus näkyy niiden takana haaleana alueena.
+  const DOT_PITCH = 19; // pallo 14 px + väli 5 px
+  const ptsTxt = n => n.toLocaleString('fi-FI') + ' p';
+
   function allocate(lvl) {
     const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = freeTax(lvl) / TOTAL;
     return `${bar('Mihin verosi menisivät?', '')}
     <main>
       ${seg(lvl, 'jako')}
-      <section class="card budget" aria-live="polite">
+      <section class="card budget">
         ${pointRing(lvl, 96)}
         <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>
           <span>${used(lvl)} / 10 jaettu</span>
           <span class="per">1 piste = <strong>${eur(per)}</strong></span></div>
       </section>
+      <p class="cats-hint"><span><i class="dot"></i>Sinun pisteesi</span><span><i class="gh"></i>Nykyinen budjetti</span></p>
       <section class="cats">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
           <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-          <span class="t"><b>${c.name}</b><span>${a[i] ? `${a[i] * 10} % · ${eur(a[i] * per)}` : '0 €'}</span></span>
+          <span class="t"><b>${c.name}</b><span class="fig">${eur(a[i] * per)}</span></span>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
             <output>${a[i]}</output>
             <button class="p" data-inc="${i}" ${r ? '' : 'disabled'} aria-label="Lisää: ${c.name}">${svg('M12 6v12M6 12h12', 'currentColor', 14, 2.6)}</button>
+          </span>
+          <span class="ghostrow" aria-label="Sinä ${a[i]} p, nyt ${ptsTxt(L.current[i])}">
+            <span class="pts" aria-hidden="true">
+              <span class="ghost" style="width:${3 + L.current[i] * DOT_PITCH - 2.5}px;background:${PALETTE[c.c].bg};border-color:${PALETTE[c.c].bar}"></span>
+              ${Array.from({ length: TOTAL }, (_, k) => `<i${k < a[i] ? ` style="background:${PALETTE[c.c].bar};box-shadow:none"` : ''}></i>`).join('')}
+            </span>
+            <span class="nw">nyt ${ptsTxt(L.current[i])}</span>
           </span>
         </div>`).join('')}
       </section>
@@ -282,7 +294,7 @@
   }
   function go(path) {
     const target = path ? '#' + path.replace('/', '-') : '';
-    if (location.hash === target || (!target && location.hash === '#')) render(); else location.hash = target;
+    if (location.hash === target || (!target && location.hash === '#')) { render(); focusHeading(); } else location.hash = target;
     window.scrollTo(0, 0);
   }
   function currentLevel() { return location.hash.replace(/^#/, '').split('-')[1]; }
@@ -294,6 +306,27 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
   }
 
+  // ---------- saavutettavuus ----------
+  // Näkymä piirretään kokonaan uudelleen, joten kohdistus palautetaan käsin.
+  function focusHeading() {
+    const h = app.querySelector('h1');
+    if (h) h.focus({ preventScroll: true });
+  }
+  function keepFocus(kind, other, i) {
+    const b = app.querySelector(`[data-${kind}="${i}"]`);
+    const fb = app.querySelector(`[data-${other}="${i}"]`);
+    (b && !b.disabled ? b : fb || app).focus();
+  }
+  function sr(msg) {
+    const s = document.getElementById('sr');
+    s.textContent = '';
+    setTimeout(() => { s.textContent = msg; }, 30);
+  }
+  function announce(lvl, i) {
+    const n = state.alloc[lvl][i], r = left(lvl);
+    sr(`${LEVELS[lvl].cats[i].name}: ${n} ${n === 1 ? 'piste' : 'pistettä'}.${r ? ` ${r} jäljellä.` : ''}`);
+  }
+
   // ---------- tapahtumat ----------
   app.addEventListener('click', e => {
     const el = e.target.closest('button');
@@ -301,13 +334,15 @@
     const lvl = currentLevel();
     if (el.dataset.go !== undefined) return go(el.dataset.go);
     if (el.dataset.inc !== undefined && left(lvl) > 0) {
-      state.alloc[lvl][+el.dataset.inc]++; state.confirmed[lvl] = false; save(); render();
+      const i = +el.dataset.inc;
+      state.alloc[lvl][i]++; state.confirmed[lvl] = false; save(); render();
+      keepFocus('inc', 'dec', i); announce(lvl, i);
       if (!left(lvl)) toast('Kaikki 10 pistettä jaettu');
       return;
     }
     if (el.dataset.dec !== undefined) {
       const i = +el.dataset.dec;
-      if (state.alloc[lvl][i] > 0) { state.alloc[lvl][i]--; state.confirmed[lvl] = false; save(); render(); }
+      if (state.alloc[lvl][i] > 0) { state.alloc[lvl][i]--; state.confirmed[lvl] = false; save(); render(); keepFocus('dec', 'inc', i); announce(lvl, i); }
       return;
     }
     switch (el.dataset.action) {
@@ -357,6 +392,6 @@
       document.getElementById('res').innerHTML = resultsBody(currentLevel());
     }
   });
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => { render(); focusHeading(); });
   render();
 })();
