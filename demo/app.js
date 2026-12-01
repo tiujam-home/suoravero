@@ -9,13 +9,14 @@
   // ---------- tila ----------
   const blank = () => ({
     tax: DEMO.defaultTax,
+    taxOwn: false,
     alloc: { valtio: Array(10).fill(0), kunta: Array(10).fill(0) },
     confirmed: { valtio: false, kunta: false },
   });
   let state;
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE)) || {}); }
   catch (e) { state = blank(); }
-  const ui = { cmp: {}, part: DEMO.participation };
+  const ui = { cmp: {}, part: DEMO.participation, editTax: false };
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* demo */ } };
 
   // ---------- apurit ----------
@@ -52,16 +53,34 @@
     : used(lvl) ? `<span class="chip todo">${used(lvl)} / 10 jaettu</span>` : '<span class="chip todo">Ei vielä jaettu</span>';
 
   // ---------- näkymät ----------
+  const pencil = 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4';
+  function taxCard() {
+    return `<section class="hero">
+        <div class="hrow"><span class="k">Maksoit vuonna ${DEMO.year - 1} ${state.taxOwn ? '' : 'arviolta'}</span>
+          ${state.taxOwn ? '<span class="tag own">Oma summa</span>' : '<span class="tag">Esimerkki</span>'}</div>
+        <div class="v"><span class="amount">${eur(state.tax)}</span>
+          <button class="edit" data-action="edit-tax" aria-label="Muuta verosummaa">${svg(pencil, 'currentColor', 16, 2.2)}Muuta</button></div>
+        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>
+        ${state.taxOwn ? '' : '<p class="hint">Vaihda tilalle oma verosummasi, niin näet omat euromääräsi.</p>'}
+      </section>`;
+  }
+  function taxForm() {
+    const picks = [5000, 10000, 15000, 25000];
+    return `<form class="hero taxform" data-form="tax" novalidate>
+        <label class="k" for="tax">Paljonko maksoit veroja vuonna ${DEMO.year - 1}?</label>
+        <div class="field"><input id="tax" type="text" inputmode="numeric" autocomplete="off" value="${state.tax}" aria-describedby="taxHint"><span aria-hidden="true">€</span></div>
+        <div class="quick">${picks.map(v => `<button type="button" data-action="tax-pick" data-v="${v}">${eur(v)}</button>`).join('')}</div>
+        <p class="hint" id="taxHint">Summan löydät verotuspäätöksestäsi. Demo ei tallenna sitä minnekään.</p>
+        <div class="actions"><button type="button" class="cancel" data-action="cancel-tax">Peruuta</button><button type="submit" class="ok">Tallenna</button></div>
+      </form>`;
+  }
+
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     return `${brand('Suora veroäänestys', 'Konseptidemo')}
     <main>
       <div><h1 class="hello">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
-      <section class="hero">
-        <label class="k" for="tax">Maksoit vuonna ${DEMO.year - 1} arviolta</label>
-        <div class="v"><input id="tax" type="number" inputmode="numeric" min="0" step="100" value="${state.tax}" style="width:${String(state.tax).length + 0.6}ch"><span>€</span></div>
-        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>
-      </section>
+      ${ui.editTax ? taxForm() : taxCard()}
       ${Object.keys(LEVELS).map(l => `
       <button class="card vote" data-go="jako/${l}">
         <span class="ic">${svg(LEVELS[l].icon, '#006600', 22)}</span>
@@ -71,7 +90,7 @@
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
     </main>
     <div class="foot">
-      ${next ? `<button class="btn" data-go="jako/${next}">Jaa ${next === 'valtio' ? 'valtion' : 'kunnan'} verot</button>`
+      ${next ? `<button class="btn" data-go="jako/${next}">Jaa verot</button>`
              : `<button class="btn" data-go="tulokset/valtio">Katso tulokset</button>`}
       ${next ? `<button class="btn ghost" data-go="tulokset/valtio">Kurkista tuloksiin</button>` : ''}
       <button class="link" data-action="reset">Nollaa demo</button>
@@ -271,17 +290,32 @@
         go(other ? '' : 'tulokset/' + l); break;
       }
       case 'reset':
-        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; save(); render(); toast('Demo nollattu'); break;
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.editTax = false; save(); render(); toast('Demo nollattu'); break;
+      case 'edit-tax': {
+        ui.editTax = true; render();
+        const inp = document.getElementById('tax'); inp.focus(); inp.select(); break;
+      }
+      case 'cancel-tax':
+        ui.editTax = false; render(); document.querySelector('[data-action="edit-tax"]').focus(); break;
+      case 'tax-pick': {
+        const inp = document.getElementById('tax'); inp.value = el.dataset.v; inp.focus(); break;
+      }
     }
   });
-  app.addEventListener('change', e => {
-    if (e.target.id === 'tax') {
-      const v = Math.max(0, Math.min(1e7, Math.round(+e.target.value || 0)));
-      state.tax = v; save(); render();
-    }
+  app.addEventListener('submit', e => {
+    if (e.target.dataset.form !== 'tax') return;
+    e.preventDefault();
+    const inp = document.getElementById('tax');
+    const v = Math.round(Number(inp.value.replace(/[^\d]/g, '')));
+    if (!v) { toast('Syötä summa euroina, esim. 8 400'); inp.focus(); return; }
+    state.tax = Math.min(v, 1e7); state.taxOwn = true; ui.editTax = false; save(); render();
+    toast('Verosumma päivitetty');
+  });
+  app.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && ui.editTax) { ui.editTax = false; render(); }
   });
   app.addEventListener('input', e => {
-    if (e.target.id === 'tax') e.target.style.width = (e.target.value.length + 0.6) + 'ch';
+    if (e.target.id === 'tax') e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 7);
     if (e.target.id === 'part') {
       ui.part = +e.target.value;
       document.getElementById('partOut').textContent = ui.part + ' %';
