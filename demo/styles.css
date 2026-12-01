@@ -87,7 +87,8 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .cat .t span{font-size:12px;color:var(--ink-2)}
 .cat.zero .t b{color:var(--ink-2);font-weight:500}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:32px;height:32px;border-radius:50%;border:0;background:var(--green-50);color:var(--green);font-size:18px;font-weight:700;line-height:1;display:grid;place-items:center}
+.step button{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
+.step button svg{display:block}
 .step button.p{background:var(--green);color:#fff}
 .step button:disabled{opacity:.35}
 .step output{width:18px;text-align:center;font-weight:700;font-size:15px}

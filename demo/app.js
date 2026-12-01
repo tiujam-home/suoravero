@@ -86,9 +86,9 @@
           <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
           <span class="t"><b>${c.name}</b><span>${a[i] ? `${a[i] * 10} % · ${eur(a[i] * per)}` : '0 €'}</span></span>
           <span class="step">
-            <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä: ${c.name}">−</button>
+            <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
             <output>${a[i]}</output>
-            <button class="p" data-inc="${i}" ${r ? '' : 'disabled'} aria-label="Lisää: ${c.name}">+</button>
+            <button class="p" data-inc="${i}" ${r ? '' : 'disabled'} aria-label="Lisää: ${c.name}">${svg('M12 6v12M6 12h12', 'currentColor', 14, 2.6)}</button>
           </span>
         </div>`).join('')}
       </section>
