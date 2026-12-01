@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "design/demo-mockup.html"
+        ],
+        "createdAt": "2026-12-01T12:55:51.928Z",
+        "reason": "Claude: cards sit inside a phone-frame mockup, which is device chrome, not a card"
+      }
+    ]
+  }
+}

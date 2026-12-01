@@ -1,0 +1,6 @@
+# Paikalliset asetukset
+.claude/settings.local.json
+.impeccable/hook.cache.json
+
+# Koottu julkaisutiedosto (node demo/build-artifact.js)
+demo/dist/

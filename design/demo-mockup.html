@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suora veroäänestys – demon näkymäsuunnitelma</title>
+<style>
+  :root{
+    --green:#006600;        /* brändin päävihreä */
+    --green-700:#0B5A12;
+    --green-500:#3F8A3A;    /* pehmeämpi toimintaväri */
+    --green-200:#CCDFCC;
+    --green-100:#E4EEE2;
+    --green-50:#F3F7F1;
+    --sun:#F6EFC8;          /* lämmin korostus */
+    --sun-ink:#6B5A10;
+    --ink:#2B2F2B;
+    --ink-2:#5E665E;
+    --line:#E2E8E0;
+    --card:#FFFFFF;
+    --r-lg:24px; --r-md:16px; --r-sm:12px;
+    --shadow:0 1px 2px rgba(20,50,20,.06),0 8px 24px rgba(20,50,20,.07);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",Oxygen,Ubuntu,Cantarell,"Fira Sans","Helvetica Neue",sans-serif;color:var(--ink);background:#E9EFE7;line-height:1.45}
+  .page{max-width:1960px;margin:0 auto;padding:40px 32px 64px}
+  .page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:28px}
+  .page-head h1{font-size:28px;font-weight:650;margin:0 0 6px}
+  .page-head p{margin:0;color:var(--ink-2);max-width:720px}
+  .notice{background:var(--sun);color:var(--sun-ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600}
+  .swatches{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .sw{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);background:#fff;border-radius:999px;padding:4px 12px 4px 4px}
+  .sw i{width:22px;height:22px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.06)}
+
+  .rail{display:flex;flex-wrap:wrap;gap:40px 32px;padding:10px 10px 16px;align-items:flex-start}
+  .screen-wrap{flex:0 0 auto}
+  .label{font-size:13px;font-weight:650;color:var(--ink-2);margin:0 0 10px 6px;letter-spacing:.02em}
+  .label b{color:var(--green);margin-right:6px}
+
+  /* puhelinkehys */
+  .phone{width:360px;height:760px;background:var(--green-50);border-radius:40px;box-shadow:0 0 0 10px #1F2620,0 24px 60px rgba(0,0,0,.25);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:12px;font-weight:600;color:var(--ink)}
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 20px 12px}
+  .mark{width:30px;height:30px;border-radius:10px;background:var(--green);display:grid;place-items:center}
+  .appbar .name{font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .appbar .name small{display:block;font-weight:500;font-size:12px;color:var(--ink-2);letter-spacing:0}
+  .appbar .back{width:32px;height:32px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow)}
+  .appbar .title{font-weight:650;font-size:16px}
+  .body{flex:1;overflow:hidden;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+  .foot{padding:12px 16px 22px;background:linear-gradient(to top,var(--green-50) 70%,rgba(243,247,241,0))}
+
+  .card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+  .hello{font-size:24px;font-weight:700;margin:4px 4px 0;letter-spacing:-.01em}
+  .sub{color:var(--ink-2);font-size:14px;margin:0 4px}
+  .hero{background:var(--green);color:#fff;border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden}
+  .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero .k{font-size:13px;opacity:.85}
+  .hero .v{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+  .hero .n{font-size:12.5px;opacity:.85}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px}
+  .chip.todo{background:var(--sun);color:var(--sun-ink)}
+  .chip.done{background:var(--green-100);color:var(--green)}
+  .vote{display:flex;align-items:center;gap:14px}
+  .vote .ic{width:44px;height:44px;border-radius:14px;background:var(--green-100);display:grid;place-items:center;flex:0 0 auto}
+  .vote h2{margin:0;font-size:15.5px}
+  .vote p{margin:2px 0 6px;font-size:13px;color:var(--ink-2)}
+  .vote .go{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;flex:0 0 auto}
+  .tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:13px;color:var(--green-700)}
+  .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;border-radius:999px;padding:15px 20px;font:inherit;font-weight:650;font-size:15.5px;background:var(--green);color:#fff;box-shadow:0 1px 2px rgba(20,30,20,.12),0 4px 12px rgba(20,30,20,.10)}
+  .btn.ghost{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green-200)}
+  .btn.muted{background:var(--green-200);color:var(--green-700);box-shadow:none}
+
+  /* pisteiden jako */
+  .seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+  .seg span{flex:1;text-align:center;font-size:13.5px;font-weight:600;padding:8px 0;border-radius:999px;color:var(--ink-2)}
+  .seg span.on{background:var(--green);color:#fff}
+  .budget{display:flex;align-items:center;justify-content:space-between;padding:14px 16px}
+  .dots{display:flex;gap:4px}
+  .dots i{width:11px;height:11px;border-radius:50%;background:var(--green);display:block}
+  .dots i.e{background:#fff;box-shadow:inset 0 0 0 2px var(--green-200)}
+  .budget .left{font-size:13px;color:var(--ink-2)}
+  .budget .left b{display:block;font-size:18px;color:var(--ink);white-space:nowrap}
+  .cats{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px 0}
+  .cat{display:flex;align-items:center;gap:12px;padding:9px 14px}
+  .cat + .cat{border-top:1px solid var(--line)}
+  .cat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
+  .cat .t{flex:1;min-width:0}
+  .cat .t b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cat .t span{font-size:12px;color:var(--ink-2)}
+  .step{display:flex;align-items:center;gap:6px}
+  .step button{width:28px;height:28px;border-radius:50%;border:0;background:var(--green-50);color:var(--green);font-size:17px;font-weight:700;line-height:1;display:grid;place-items:center}
+  .step button.p{background:var(--green);color:#fff}
+  .step output{width:18px;text-align:center;font-weight:700;font-size:15px}
+  .cat.zero .t b{color:var(--ink-2);font-weight:500}
+  .cat.zero output{color:var(--ink-2)}
+
+  /* vertailu */
+  .match{display:flex;align-items:center;gap:12px;padding:12px 0}
+  .match + .match{border-top:1px solid var(--line)}
+  .badge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:0 0 auto}
+  .match .t{flex:1}
+  .match .t b{font-size:14.5px}
+  .bar{height:8px;background:var(--green-50);border-radius:99px;margin-top:6px;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:99px;background:var(--green-500)}
+  .pct{font-weight:700;font-size:15px;color:var(--green)}
+  .stack{display:flex;height:22px;border-radius:8px;overflow:hidden;gap:2px}
+  .stack i{display:block;height:100%}
+  .row-l{font-size:12px;color:var(--ink-2);margin:10px 0 5px;display:flex;justify-content:space-between}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--ink-2);margin-top:10px}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend i{width:9px;height:9px;border-radius:3px;display:block}
+
+  /* vahvistus */
+  .sum{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0}
+  .sum + .sum{border-top:1px dashed var(--line)}
+  .sum span{display:flex;align-items:center;gap:8px}
+  .sum i{width:10px;height:10px;border-radius:3px;display:block}
+  .sum b{font-weight:650}
+  .info{background:var(--sun);border-radius:var(--r-lg);padding:16px;color:#4A3F0B;font-size:13px}
+  .info h3{margin:0 0 4px;font-size:14px;color:#3B320A}
+  .info p{margin:0}
+
+  /* tulokset */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .kpi{background:#fff;border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow)}
+  .kpi b{display:block;font-size:24px;letter-spacing:-.02em}
+  .kpi span{font-size:12px;color:var(--ink-2)}
+  .cmp{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;align-items:center;font-size:12px}
+  .cmp .n{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cmp .b{display:flex;flex-direction:column;gap:3px}
+  .cmp .b i{display:block;height:7px;border-radius:99px}
+  .cmp .b i.k{background:var(--green-500)}
+  .cmp .b i.t{background:var(--green-200)}
+  .h2{font-size:15px;font-weight:650;margin:0 0 12px}
+  .note{font-size:12px;color:var(--ink-2);margin-top:10px}
+
+  .notes{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+  .notes .card h2{margin:0 0 6px;font-size:15px}
+  .notes .card p,.notes .card li{font-size:13.5px;color:var(--ink-2);margin:0}
+  .notes ul{margin:0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="page-head">
+    <div>
+      <h1>Suora veroäänestys – demon näkymät</h1>
+      <p>Viisi päänäkymää mobiiliin. Ilme lainaa vero.fi:n vihreän ja selkeyden, mutta pehmeämpänä: pyöreät kortit, väljät välit, lämmin keltainen korostus ja ystävällinen kieli. Kaikki luvut ovat esimerkkejä.</p>
+      <div class="swatches">
+        <span class="sw"><i style="background:#006600"></i>Vihreä #006600</span>
+        <span class="sw"><i style="background:#3F8A3A"></i>Pehmeä vihreä #3F8A3A</span>
+        <span class="sw"><i style="background:#CCDFCC"></i>Vaalea #CCDFCC</span>
+        <span class="sw"><i style="background:#F3F7F1"></i>Tausta #F3F7F1</span>
+        <span class="sw"><i style="background:#F6EFC8"></i>Lämmin #F6EFC8</span>
+      </div>
+    </div>
+    <span class="notice">Konseptidemo – ei Verohallinnon palvelu</span>
+  </div>
+
+  <div class="rail">
+
+    <!-- 1. KOTI -->
+    <div class="screen-wrap">
+      <p class="label"><b>1</b>Koti: omat veroeurot</p>
+      <div class="phone">
+        <div class="status"><span>9.41</span><span>●●● 5G ▮</span></div>
+        <div class="appbar">
+          <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+          <div class="name">Suora veroäänestys<small>Konseptidemo</small></div>
+        </div>
+        <div class="body">
+          <div>
+            <p class="hello">Hei!</p>
+            <p class="sub">Sinulla on sanottavaa vuoden 2027 veroista.</p>
+          </div>
+          <div class="hero">
+            <div class="k">Maksoit vuonna 2026 arviolta</div>
+            <div class="v">8 400 €</div>
+            <div class="n">veroja · valtio 4 900 € · kunta 3 500 €</div>
+          </div>
+          <div class="card vote">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#006600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3l9 5H3z"/></svg></div>
+            <div><h2>Valtion verot</h2><p>4 900 € · 10 pistettä</p><span class="chip todo">Ei vielä jaettu</span></div>
+            <div class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#006600" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+          </div>
+          <div class="card vote">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#006600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M4 21V9l6-4 6 4v12M16 21v-8h4v8M8 12h4M8 16h4"/></svg></div>
+            <div><h2>Kunnan verot · Tampere</h2><p>3 500 € · 10 pistettä</p><span class="chip done">✓ Jaettu</span></div>
+            <div class="go"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#006600" stroke-width="2.5" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></div>
+          </div>
+          <div class="tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            <span>Äänestys on auki <b>8.12.2026</b> asti. Voit muuttaa jakoasi siihen saakka.</span>
+          </div>
+        </div>
+        <div class="foot"><button class="btn">Jaa valtion verot</button></div>
+      </div>
+    </div>
+
+    <!-- 2. PISTEIDEN JAKO -->
+    <div class="screen-wrap">
+      <p class="label"><b>2</b>Pisteiden jako</p>
+      <div class="phone">
+        <div class="status"><span>9.42</span><span>●●● 5G ▮</span></div>
+        <div class="appbar">
+          <div class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2F2B" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+          <div class="title">Mihin verosi menisivät?</div>
+        </div>
+        <div class="body" style="gap:10px">
+          <div class="seg"><span class="on">Valtio</span><span>Kunta</span></div>
+          <div class="card budget">
+            <div class="left"><b>3 pistettä jäljellä</b>7 / 10 jaettu</div>
+            <div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="e"></i><i class="e"></i><i class="e"></i></div>
+          </div>
+          <div class="cats">
+            <div class="cat"><div class="ic" style="background:#FDE7E4"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B8432F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div><div class="t"><b>Terveys ja sote</b><span>1 470 €</span></div><div class="step"><button>−</button><output>3</output><button class="p">+</button></div></div>
+            <div class="cat"><div class="ic" style="background:#E5EDFB"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3A5FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l9-3 9 3-9 3zM7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8"/></svg></div><div class="t"><b>Koulutus ja tutkimus</b><span>980 €</span></div><div class="step"><button>−</button><output>2</output><button class="p">+</button></div></div>
+            <div class="cat"><div class="ic" style="background:#EEEAE2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6E5F43" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3L5 21M16 3l3 18M12 4v3M12 11v3M12 18v2"/></svg></div><div class="t"><b>Infrastruktuuri ja liikenne</b><span>490 €</span></div><div class="step"><button>−</button><output>1</output><button class="p">+</button></div></div>
+            <div class="cat"><div class="ic" style="background:#E2F1E0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2F7A2B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19c0-8 6-13 14-14-1 8-6 14-14 14zM5 19l7-7"/></svg></div><div class="t"><b>Ympäristö ja ilmasto</b><span>490 €</span></div><div class="step"><button>−</button><output>1</output><button class="p">+</button></div></div>
+            <div class="cat zero"><div class="ic" style="background:#F1ECF8"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6A4C9C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5"/></svg></div><div class="t"><b>Sosiaaliturva ja eläkkeet</b><span>0 €</span></div><div class="step"><button>−</button><output>0</output><button class="p">+</button></div></div>
+            <div class="cat zero"><div class="ic" style="background:#E6EEF0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3D6B75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg></div><div class="t"><b>Turvallisuus ja puolustus</b><span>0 €</span></div><div class="step"><button>−</button><output>0</output><button class="p">+</button></div></div>
+            <div class="cat zero"><div class="ic" style="background:#FBF0DE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9A6A1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></div><div class="t"><b>Työ, elinkeinot ja asuminen</b><span>0 €</span></div><div class="step"><button>−</button><output>0</output><button class="p">+</button></div></div>
+            <div class="cat zero"><div class="ic" style="background:#FBE6EF"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A03E6A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div><div class="t"><b>Kulttuuri, liikunta, nuoriso</b><span>0 €</span></div><div class="step"><button>−</button><output>0</output><button class="p">+</button></div></div>
+            <div class="cat zero"><div class="ic" style="background:#FDEDE2"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B25E25" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11l4-4a2 2 0 0 1 3 0l5 5M3 13l5 5 2-1 3 3 2-1 3 1 3-3"/></svg></div><div class="t"><b>Kolmas sektori ja järjestöt</b><span>0 €</span></div><div class="step"><button>−</button><output>0</output><button class="p">+</button></div></div>
+          </div>
+        </div>
+        <div class="foot"><button class="btn muted">Jaa vielä 3 pistettä</button></div>
+      </div>
+    </div>
+
+    <!-- 3. PUOLUEVERTAILU -->
+    <div class="screen-wrap">
+      <p class="label"><b>3</b>Vertailu puolueisiin</p>
+      <div class="phone">
+        <div class="status"><span>9.44</span><span>●●● 5G ▮</span></div>
+        <div class="appbar">
+          <div class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2F2B" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+          <div class="title">Kuka ajattelee kuten sinä?</div>
+        </div>
+        <div class="body">
+          <div class="card" style="padding:6px 18px">
+            <div class="match"><div class="badge" style="background:#3F8A3A">A</div><div class="t"><b>Puolue A</b><div class="bar"><i style="width:82%"></i></div></div><div class="pct">82 %</div></div>
+            <div class="match"><div class="badge" style="background:#4C79B5">B</div><div class="t"><b>Puolue B</b><div class="bar"><i style="width:64%"></i></div></div><div class="pct">64 %</div></div>
+            <div class="match"><div class="badge" style="background:#B5714C">C</div><div class="t"><b>Puolue C</b><div class="bar"><i style="width:41%"></i></div></div><div class="pct">41 %</div></div>
+          </div>
+          <div class="card">
+            <p class="h2">Sinun jakosi ja Puolue A</p>
+            <div class="row-l"><span>Sinä</span><span>10 pistettä</span></div>
+            <div class="stack"><i style="flex:3;background:#D9705C"></i><i style="flex:2;background:#5F86C8"></i><i style="flex:1;background:#9C8A66"></i><i style="flex:1;background:#5AA055"></i><i style="flex:3;background:#E4E9E2"></i></div>
+            <div class="row-l"><span>Puolue A</span><span>10 pistettä</span></div>
+            <div class="stack"><i style="flex:3;background:#D9705C"></i><i style="flex:2;background:#5F86C8"></i><i style="flex:2;background:#9C8A66"></i><i style="flex:2;background:#5AA055"></i><i style="flex:1;background:#8A6CB8"></i></div>
+            <div class="legend"><span><i style="background:#D9705C"></i>Terveys</span><span><i style="background:#5F86C8"></i>Koulutus</span><span><i style="background:#9C8A66"></i>Infra</span><span><i style="background:#5AA055"></i>Ympäristö</span><span><i style="background:#8A6CB8"></i>Sosiaaliturva</span><span><i style="background:#E4E9E2"></i>Jakamatta</span></div>
+          </div>
+          <div class="tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+            <span>Voit ottaa puolueen jaon pohjaksi ja muokata sitä vapaasti.</span>
+          </div>
+        </div>
+        <div class="foot" style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn ghost">Käytä Puolue A:n jakoa</button>
+          <button class="btn">Jatka omalla jaolla</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. VAHVISTUS -->
+    <div class="screen-wrap">
+      <p class="label"><b>4</b>Vahvistus</p>
+      <div class="phone">
+        <div class="status"><span>9.45</span><span>●●● 5G ▮</span></div>
+        <div class="appbar">
+          <div class="back"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2B2F2B" stroke-width="2.5" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></div>
+          <div class="title">Tarkista jakosi</div>
+        </div>
+        <div class="body">
+          <div class="card">
+            <p class="h2">Valtion verot · 4 900 €</p>
+            <div class="stack" style="height:14px;margin-bottom:10px"><i style="flex:4;background:#D9705C"></i><i style="flex:3;background:#5F86C8"></i><i style="flex:2;background:#9C8A66"></i><i style="flex:1;background:#5AA055"></i></div>
+            <div class="sum"><span><i style="background:#D9705C"></i>Terveys ja sote</span><b>4 p · 1 960 €</b></div>
+            <div class="sum"><span><i style="background:#5F86C8"></i>Koulutus ja tutkimus</span><b>3 p · 1 470 €</b></div>
+            <div class="sum"><span><i style="background:#9C8A66"></i>Infrastruktuuri</span><b>2 p · 980 €</b></div>
+            <div class="sum"><span><i style="background:#5AA055"></i>Ympäristö ja ilmasto</span><b>1 p · 490 €</b></div>
+          </div>
+          <div class="info">
+            <h3>Entä jos en äänestä?</h3>
+            <p>Silloin verosi jaetaan puolueiden kesken vaalituloksen mukaan, ja kukin puolue käyttää osuutensa oman ohjelmansa painotuksilla.</p>
+          </div>
+          <div class="tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            <span>Jakosi on salainen. Tuloksissa näkyvät vain koosteet.</span>
+          </div>
+        </div>
+        <div class="foot"><button class="btn">Vahvista ääni</button></div>
+      </div>
+    </div>
+
+    <!-- 5. TULOKSET -->
+    <div class="screen-wrap">
+      <p class="label"><b>5</b>Tulokset: kansan budjetti</p>
+      <div class="phone">
+        <div class="status"><span>9.46</span><span>●●● 5G ▮</span></div>
+        <div class="appbar">
+          <div class="mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></div>
+          <div class="name">Kansan budjetti 2027<small>Esimerkkidata</small></div>
+        </div>
+        <div class="body">
+          <div class="kpis">
+            <div class="kpi"><b>38 %</b><span>äänioikeutetuista jakoi pisteensä</span></div>
+            <div class="kpi"><b>62 %</b><span>veroeuroista jaettiin puolueiden kautta</span></div>
+          </div>
+          <div class="card">
+            <p class="h2">Kansan toive vs. nykyinen budjetti</p>
+            <div class="cmp">
+              <span class="n">Terveys</span><div class="b"><i class="k" style="width:96%"></i><i class="t" style="width:78%"></i></div>
+              <span class="n">Sosiaaliturva</span><div class="b"><i class="k" style="width:60%"></i><i class="t" style="width:92%"></i></div>
+              <span class="n">Koulutus</span><div class="b"><i class="k" style="width:74%"></i><i class="t" style="width:55%"></i></div>
+              <span class="n">Infra</span><div class="b"><i class="k" style="width:42%"></i><i class="t" style="width:34%"></i></div>
+              <span class="n">Turvallisuus</span><div class="b"><i class="k" style="width:38%"></i><i class="t" style="width:40%"></i></div>
+              <span class="n">Ympäristö</span><div class="b"><i class="k" style="width:30%"></i><i class="t" style="width:10%"></i></div>
+            </div>
+            <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan toive</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span></div>
+            <p class="note">Esimerkkiluvut, eivät todellisia.</p>
+          </div>
+          <div class="tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:1px"><path d="M12 21s-7-5-7-11a7 7 0 0 1 14 0c0 6-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            <span>Katso myös oman kuntasi tulokset.</span>
+          </div>
+        </div>
+        <div class="foot"><button class="btn ghost">Tampereen tulokset</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notes">
+    <div class="card"><h2>Mitä otettiin vero.fi:stä</h2><p>Päävihreä #006600, vaaleanvihreät pinnat, pillerinmuotoiset painikkeet, valkoiset kortit, järjestelmäfontti ja selkeä, asiallinen rakenne.</p></div>
+    <div class="card"><h2>Mikä tekee siitä pehmeämmän</h2><ul><li>Isot pyöristykset (16–24 px) ja pehmeät varjot</li><li>Kategorioilla omat pastellisävyt ja ikonit</li><li>Lämmin keltainen huomiolaatikko</li><li>Puhutteleva kieli: "Hei!", "Kuka ajattelee kuten sinä?"</li></ul></div>
+    <div class="card"><h2>Mitä jätettiin pois</h2><p>Verohallinnon logo, nimi ja OmaVero-tunnistautuminen. Ne jäävät pois, jotta demoa ei sekoiteta viralliseen palveluun. Puolueet ovat kuvitteellisia (A, B, C).</p></div>
+  </div>
+
+</div>
+</body>
+</html>

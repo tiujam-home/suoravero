@@ -1,0 +1,286 @@
+/* Suora veroäänestys – klikattava demo. Ei riippuvuuksia, tila tallennetaan selaimeen. */
+(function () {
+  'use strict';
+
+  const STORE = 'suoravero-demo-v1';
+  const TOTAL = 10;
+  const app = document.getElementById('app');
+
+  // ---------- tila ----------
+  const blank = () => ({
+    tax: DEMO.defaultTax,
+    alloc: { valtio: Array(10).fill(0), kunta: Array(10).fill(0) },
+    confirmed: { valtio: false, kunta: false },
+  });
+  let state;
+  try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE)) || {}); }
+  catch (e) { state = blank(); }
+  const ui = { cmp: {}, part: DEMO.participation };
+  const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* demo */ } };
+
+  // ---------- apurit ----------
+  const sum = a => a.reduce((s, x) => s + x, 0);
+  const used = lvl => sum(state.alloc[lvl]);
+  const left = lvl => TOTAL - used(lvl);
+  const levelTax = lvl => lvl === 'valtio' ? Math.round(state.tax * LEVELS.valtio.share) : state.tax - Math.round(state.tax * LEVELS.valtio.share);
+  const eur = n => Math.round(n).toLocaleString('fi-FI') + '\u00a0€';
+  const pct = n => (Math.round(n * 10) / 10).toLocaleString('fi-FI') + ' %';
+  const similarity = (a, b) => Math.round(100 * (1 - a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / (2 * TOTAL)));
+  const svg = (d, stroke, size = 18, sw = 2) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const chevron = svg('M9 5l7 7-7 7', '#006600', 14, 2.5);
+  const backBtn = to => `<button class="back" data-go="${to}" aria-label="Takaisin">${svg('M15 5l-7 7 7 7', '#2B2F2B', 14, 2.5)}</button>`;
+  const brand = (title, small) => `<header class="appbar"><div class="mark">${svg('M4 12.5l5 5L20 6.5', '#fff', 18, 2.2)}</div><div class="name">${title}<small>${small}</small></div></header>`;
+  const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title">${title}</h1></header>`;
+  const seg = (lvl, base) => `<div class="seg" role="tablist">${Object.keys(LEVELS).map(k =>
+    `<button role="tab" aria-selected="${k === lvl}" class="${k === lvl ? 'on' : ''}" data-go="${base}/${k}">${k === 'kunta' ? 'Kunta · ' + DEMO.municipality : LEVELS[k].label}</button>`).join('')}</div>`;
+  const tip = (d, html) => `<div class="tip">${svg(d, 'currentColor', 18)}<span>${html}</span></div>`;
+  const stack = (lvl, arr, h) => {
+    const cats = LEVELS[lvl].cats;
+    const rest = TOTAL - sum(arr);
+    return `<div class="stack"${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
+  };
+  const statusChip = lvl => state.confirmed[lvl]
+    ? '<span class="chip done">✓ Vahvistettu</span>'
+    : used(lvl) ? `<span class="chip todo">${used(lvl)} / 10 jaettu</span>` : '<span class="chip todo">Ei vielä jaettu</span>';
+
+  // ---------- näkymät ----------
+  function home() {
+    const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
+    return `${brand('Suora veroäänestys', 'Konseptidemo')}
+    <main>
+      <div><h1 class="hello">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
+      <section class="hero">
+        <label class="k" for="tax">Maksoit vuonna ${DEMO.year - 1} arviolta</label>
+        <div class="v"><input id="tax" type="number" inputmode="numeric" min="0" step="100" value="${state.tax}" style="width:${String(state.tax).length + 0.6}ch"><span>€</span></div>
+        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>
+      </section>
+      ${Object.keys(LEVELS).map(l => `
+      <button class="card vote" data-go="jako/${l}">
+        <span class="ic">${svg(LEVELS[l].icon, '#006600', 22)}</span>
+        <span><span class="vh">${l === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : LEVELS[l].title}</span><span class="vp">${eur(levelTax(l))} · 1 piste = ${eur(levelTax(l) / TOTAL)}</span>${statusChip(l)}</span>
+        <span class="go">${chevron}</span>
+      </button>`).join('')}
+      ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
+    </main>
+    <div class="foot">
+      ${next ? `<button class="btn" data-go="jako/${next}">Jaa ${next === 'valtio' ? 'valtion' : 'kunnan'} verot</button>`
+             : `<button class="btn" data-go="tulokset/valtio">Katso tulokset</button>`}
+      ${next ? `<button class="btn ghost" data-go="tulokset/valtio">Kurkista tuloksiin</button>` : ''}
+      <button class="link" data-action="reset">Nollaa demo</button>
+    </div>`;
+  }
+
+  function allocate(lvl) {
+    const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = levelTax(lvl) / TOTAL;
+    return `${bar('Mihin verosi menisivät?', '')}
+    <main>
+      ${seg(lvl, 'jako')}
+      <section class="card budget" aria-live="polite">
+        <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>${used(lvl)} / 10 jaettu · 1 p = ${eur(per)}</div>
+        <div class="dots" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < used(lvl) ? '' : 'e'}"></i>`).join('')}</div>
+      </section>
+      <section class="cats">
+        ${L.cats.map((c, i) => `
+        <div class="cat ${a[i] ? '' : 'zero'}">
+          <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
+          <span class="t"><b>${c.name}</b><span>${a[i] ? `${a[i] * 10} % · ${eur(a[i] * per)}` : '0 €'}</span></span>
+          <span class="step">
+            <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä: ${c.name}">−</button>
+            <output>${a[i]}</output>
+            <button class="p" data-inc="${i}" ${r ? '' : 'disabled'} aria-label="Lisää: ${c.name}">+</button>
+          </span>
+        </div>`).join('')}
+      </section>
+      ${state.confirmed[lvl] ? tip('M4 12.5l5 5L20 6.5', 'Tämä jako on vahvistettu. Jos muutat sitä, vahvista uudelleen.') : ''}
+    </main>
+    <div class="foot">
+      ${r ? `<button class="btn" disabled>Jaa vielä ${r} ${r === 1 ? 'piste' : 'pistettä'}</button>`
+          : `<button class="btn" data-go="vertailu/${lvl}">Jatka</button>`}
+      <button class="link" data-go="vertailu/${lvl}">Tai ota pohjaksi puolueen jako</button>
+    </div>`;
+  }
+
+  function compare(lvl) {
+    const L = LEVELS[lvl], a = state.alloc[lvl];
+    const ranked = Object.keys(PARTIES).map(k => ({ k, s: similarity(a, L.parties[k].profile) })).sort((x, y) => y.s - x.s);
+    const sel = ui.cmp[lvl] || ranked[0].k;
+    const p = PARTIES[sel], prof = L.parties[sel].profile;
+    const shown = L.cats.map((c, i) => ({ c, i })).filter(({ i }) => a[i] || prof[i]);
+    return `${bar('Kuka ajattelee kuten sinä?', 'jako/' + lvl)}
+    <main>
+      ${seg(lvl, 'vertailu')}
+      <section class="card" style="padding:6px 18px">
+        ${ranked.map(({ k, s }) => `
+        <button class="match ${k === sel ? 'sel' : ''}" data-action="pick" data-party="${k}" aria-pressed="${k === sel}">
+          <span class="badge" style="background:${PARTIES[k].color}">${k}</span>
+          <span class="t"><b>${PARTIES[k].name}</b><small>${PARTIES[k].tagline}</small><span class="bar"><i style="width:${used(lvl) ? s : 0}%"></i></span></span>
+          <span class="pct">${used(lvl) ? s + ' %' : '–'}</span>
+        </button>`).join('')}
+      </section>
+      <section class="card">
+        <h2 class="h2">Sinun jakosi ja ${p.name}</h2>
+        <div class="row-l"><span>Sinä</span><span>${used(lvl)} / 10 pistettä</span></div>
+        ${stack(lvl, a)}
+        <div class="row-l"><span>${p.name}</span><span>10 pistettä</span></div>
+        ${stack(lvl, prof)}
+        <div class="legend">${shown.map(({ c }) => `<span><i style="background:${PALETTE[c.c].bar}"></i>${c.name.split(/,| ja /)[0]}</span>`).join('')}${left(lvl) ? '<span><i style="background:#E4E9E2"></i>Jakamatta</span>' : ''}</div>
+      </section>
+      ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Napauta puoluetta vertaillaksesi. Voit ottaa sen jaon pohjaksi ja muokata vapaasti.' : 'Jaa ensin muutama piste, niin näet, kuka on lähimpänä sinua.')}
+    </main>
+    <div class="foot">
+      <button class="btn ghost" data-action="adopt" data-party="${sel}">Käytä ${p.name}:n jakoa</button>
+      ${left(lvl) ? `<button class="btn" data-go="jako/${lvl}">Palaa jakamaan</button>`
+                  : `<button class="btn" data-go="vahvista/${lvl}">Jatka omalla jaolla</button>`}
+    </div>`;
+  }
+
+  function confirmView(lvl) {
+    const L = LEVELS[lvl], a = state.alloc[lvl], per = levelTax(lvl) / TOTAL;
+    if (left(lvl)) return allocate(lvl);
+    const rows = L.cats.map((c, i) => ({ c, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v);
+    const title = lvl === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : L.title;
+    return `${bar('Tarkista jakosi', 'vertailu/' + lvl)}
+    <main>
+      <section class="card">
+        <h2 class="h2">${title} · ${eur(levelTax(lvl))}</h2>
+        <div style="margin-bottom:10px">${stack(lvl, a, 14)}</div>
+        ${rows.map(({ c, v }) => `<div class="sum"><span><i style="background:${PALETTE[c.c].bar}"></i>${c.name}</span><b>${v} p · ${eur(v * per)}</b></div>`).join('')}
+      </section>
+      <section class="info">
+        <h3>Entä jos en äänestä?</h3>
+        <p>Silloin verosi jaetaan puolueiden kesken ${L.election} tuloksen mukaan, ja kukin puolue käyttää osuutensa oman ohjelmansa painotuksilla.</p>
+      </section>
+      ${tip('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3', 'Jakosi on salainen. Tuloksissa näkyvät vain koosteet.')}
+    </main>
+    <div class="foot">
+      ${state.confirmed[lvl]
+        ? `<button class="btn" data-go="tulokset/${lvl}">Katso tulokset</button>`
+        : `<button class="btn" data-action="confirm" data-level="${lvl}">Vahvista ääni</button>`}
+      <button class="btn ghost" data-go="jako/${lvl}">Muokkaa jakoa</button>
+    </div>`;
+  }
+
+  function computeResults(lvl) {
+    const L = LEVELS[lvl], p = ui.part / 100;
+    const viaParties = L.cats.map((_, i) => Object.keys(L.parties).reduce((s, k) => s + L.parties[k].result / 100 * L.parties[k].profile[i], 0));
+    const final = L.cats.map((_, i) => p * L.voterAvg[i] + (1 - p) * viaParties[i]);
+    return { final, p };
+  }
+
+  function resultsBody(lvl) {
+    const L = LEVELS[lvl];
+    const { final, p } = computeResults(lvl);
+    const rows = L.cats.map((c, i) => ({ c, f: final[i] * 10, cur: L.current[i] * 10, me: state.alloc[lvl][i] * 10 })).sort((x, y) => y.f - x.f);
+    const max = Math.max(...rows.map(r => Math.max(r.f, r.cur)));
+    const gap = rows.reduce((b, r) => Math.abs(r.f - r.cur) > Math.abs(b.f - b.cur) ? r : b, rows[0]);
+    const diff = gap.f - gap.cur;
+    return `
+      <div class="kpis">
+        <div class="kpi"><b>${Math.round(p * 100)} %</b><span>äänioikeutetuista jakoi pisteensä</span></div>
+        <div class="kpi"><b>${Math.round((1 - p) * 100)} %</b><span>veroeuroista jaettiin puolueiden kautta</span></div>
+      </div>
+      <section class="card">
+        <h2 class="h2">Kansan budjetti vs. nykyinen</h2>
+        <div class="cmp">
+          ${rows.map(r => `<span class="n" title="${r.c.name}">${r.c.name.split(/,| ja /)[0]}</span><span class="b"><i class="k" style="width:${r.f / max * 100}%"></i><i class="t" style="width:${r.cur / max * 100}%"></i></span><span class="v">${pct(r.f)}</span>`).join('')}
+        </div>
+        <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan budjetti</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span></div>
+        <p class="note">Suurin ero: <b>${gap.c.name}</b> ${diff > 0 ? '+' : '−'}${pct(Math.abs(diff))}-yks. nykyiseen verrattuna.</p>
+      </section>
+      <section class="card">
+        <h2 class="h2">Äänestämättä jääneiden osuus puolueille</h2>
+        <div class="stack">${Object.keys(L.parties).map(k => `<i style="flex:${L.parties[k].result};background:${PARTIES[k].color}"></i>`).join('')}</div>
+        <div class="legend">${Object.keys(L.parties).map(k => `<span><i style="background:${PARTIES[k].color}"></i>${PARTIES[k].name} ${pct((1 - p) * L.parties[k].result)}</span>`).join('')}</div>
+        <p class="note">Osuudet kaikista veroeuroista, jaettu ${L.election} tuloksen (${Object.keys(L.parties).map(k => k + ' ' + L.parties[k].result + ' %').join(', ')}) mukaan.</p>
+      </section>`;
+  }
+
+  function results(lvl) {
+    return `${bar('Kansan budjetti ' + DEMO.year, '')}
+    <main>
+      ${seg(lvl, 'tulokset')}
+      <section class="card slider">
+        <label for="part"><span>Kokeile: osallistumisaste</span><output id="partOut">${ui.part} %</output></label>
+        <input id="part" type="range" min="0" max="100" step="1" value="${ui.part}">
+        <p class="note">Mitä harvempi äänestää, sitä enemmän puolueet päättävät.</p>
+      </section>
+      <div id="res" style="display:flex;flex-direction:column;gap:12px">${resultsBody(lvl)}</div>
+      <p class="note center">Esimerkkidata, ei todellisia lukuja.</p>
+    </main>
+    <div class="foot"><button class="btn ghost" data-go="">Takaisin etusivulle</button></div>`;
+  }
+
+  // ---------- reititys ----------
+  const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results };
+  function render() {
+    // Reitit ovat muotoa #jako-valtio (pelkkä #nimi toimii myös jaetuissa linkeissä).
+    const [view, lvl] = location.hash.replace(/^#/, '').split('-');
+    const fn = routes[view];
+    app.innerHTML = fn && LEVELS[lvl] ? fn(lvl) : home();
+  }
+  function go(path) {
+    const target = path ? '#' + path.replace('/', '-') : '';
+    if (location.hash === target || (!target && location.hash === '#')) render(); else location.hash = target;
+    window.scrollTo(0, 0);
+  }
+  function currentLevel() { return location.hash.replace(/^#/, '').split('-')[1]; }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // ---------- tapahtumat ----------
+  app.addEventListener('click', e => {
+    const el = e.target.closest('button');
+    if (!el || el.disabled) return;
+    const lvl = currentLevel();
+    if (el.dataset.go !== undefined) return go(el.dataset.go);
+    if (el.dataset.inc !== undefined && left(lvl) > 0) {
+      state.alloc[lvl][+el.dataset.inc]++; state.confirmed[lvl] = false; save(); render();
+      if (!left(lvl)) toast('Kaikki 10 pistettä jaettu');
+      return;
+    }
+    if (el.dataset.dec !== undefined) {
+      const i = +el.dataset.dec;
+      if (state.alloc[lvl][i] > 0) { state.alloc[lvl][i]--; state.confirmed[lvl] = false; save(); render(); }
+      return;
+    }
+    switch (el.dataset.action) {
+      case 'pick': ui.cmp[lvl] = el.dataset.party; render(); break;
+      case 'adopt':
+        state.alloc[lvl] = LEVELS[lvl].parties[el.dataset.party].profile.slice();
+        state.confirmed[lvl] = false; save();
+        toast(PARTIES[el.dataset.party].name + ':n jako otettu pohjaksi');
+        go('jako/' + lvl); break;
+      case 'confirm': {
+        const l = el.dataset.level;
+        state.confirmed[l] = true; save();
+        const other = Object.keys(LEVELS).find(k => !state.confirmed[k]);
+        toast('Ääni vahvistettu – kiitos!');
+        go(other ? '' : 'tulokset/' + l); break;
+      }
+      case 'reset':
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; save(); render(); toast('Demo nollattu'); break;
+    }
+  });
+  app.addEventListener('change', e => {
+    if (e.target.id === 'tax') {
+      const v = Math.max(0, Math.min(1e7, Math.round(+e.target.value || 0)));
+      state.tax = v; save(); render();
+    }
+  });
+  app.addEventListener('input', e => {
+    if (e.target.id === 'tax') e.target.style.width = (e.target.value.length + 0.6) + 'ch';
+    if (e.target.id === 'part') {
+      ui.part = +e.target.value;
+      document.getElementById('partOut').textContent = ui.part + ' %';
+      document.getElementById('res').innerHTML = resultsBody(currentLevel());
+    }
+  });
+  window.addEventListener('hashchange', render);
+  render();
+})();
