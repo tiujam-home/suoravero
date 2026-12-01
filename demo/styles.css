@@ -31,6 +31,9 @@ body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 }
 
 .appbar{display:flex;align-items:center;gap:10px;padding:16px 20px 12px}
+/* Etusivun brändibanneri: pehmeä vihreästä lämpimään keltaiseen, kuten logon siivut. */
+.appbar.brandbar{padding:18px 20px;margin-bottom:6px;background:linear-gradient(115deg,#D3E6CF 0%,#E3EDCB 50%,#F3E3A0 100%);border-bottom:1px solid #D6DFC4}
+.appbar.brandbar .mark{background:#fff;box-shadow:0 2px 8px rgba(20,40,20,.10)}
 .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 0 0 1px var(--green-200)}
 .mark svg{display:block;border-radius:10px}
 .appbar .name{font-weight:700;font-size:17.5px;letter-spacing:-.01em}
@@ -43,7 +46,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 
 .card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
 .hello{font-size:30px;font-weight:700;margin:4px 4px 0;letter-spacing:-.01em}
-.sub{color:var(--ink-2);font-size:16px;margin:0 4px}
+.sub{color:var(--ink-2);font-size:19px;line-height:1.35;margin:2px 4px 0}
 .hero{background:var(--green);color:#fff;border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
 .hero .k{font-size:15px;opacity:.9}

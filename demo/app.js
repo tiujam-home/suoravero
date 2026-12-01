@@ -40,7 +40,7 @@
     const segs = colors.map((c, i) => `<path d="M${p(i * 36 + 3.5)}A17 17 0 0 1 ${p(i * 36 + 32.5)}" fill="none" stroke="${c}" stroke-width="9"/>`).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#F3F7F1"/>${segs}<circle cx="32" cy="32" r="5" fill="#006600"/></svg>`;
   };
-  const brand = (title, small) => `<header class="appbar"><div class="mark">${logo(36)}</div><div class="name">${title}<small>${small}</small></div></header>`;
+  const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(36)}</div><div class="name">${title}<small>${small}</small></div></header>`;
   const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title">${title}</h1></header>`;
   const seg = (lvl, base) => `<div class="seg" role="tablist">${Object.keys(LEVELS).map(k =>
     `<button role="tab" aria-selected="${k === lvl}" class="${k === lvl ? 'on' : ''}" data-go="${base}/${k}">${k === 'kunta' ? 'Kunta · ' + DEMO.municipality : LEVELS[k].label}</button>`).join('')}</div>`;
