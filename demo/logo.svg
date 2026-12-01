@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Suora veroäänestys</title>
+  <rect width="64" height="64" rx="15" fill="#F3F7F1"/>
+  <path d="M33.04 15.03A17 17 0 0 1 41.13 17.66" fill="none" stroke="#006600" stroke-width="9"/>
+  <path d="M42.81 18.88A17 17 0 0 1 47.82 25.77" fill="none" stroke="#006600" stroke-width="9"/>
+  <path d="M48.46 27.74A17 17 0 0 1 48.46 36.26" fill="none" stroke="#006600" stroke-width="9"/>
+  <path d="M47.82 38.23A17 17 0 0 1 42.81 45.12" fill="none" stroke="#3F8A3A" stroke-width="9"/>
+  <path d="M41.13 46.34A17 17 0 0 1 33.04 48.97" fill="none" stroke="#3F8A3A" stroke-width="9"/>
+  <path d="M30.96 48.97A17 17 0 0 1 22.87 46.34" fill="none" stroke="#E3C65A" stroke-width="9"/>
+  <path d="M21.19 45.12A17 17 0 0 1 16.18 38.23" fill="none" stroke="#E3C65A" stroke-width="9"/>
+  <path d="M15.54 36.26A17 17 0 0 1 15.54 27.74" fill="none" stroke="#CCDFCC" stroke-width="9"/>
+  <path d="M16.18 25.77A17 17 0 0 1 21.19 18.88" fill="none" stroke="#CCDFCC" stroke-width="9"/>
+  <path d="M22.87 17.66A17 17 0 0 1 30.96 15.03" fill="none" stroke="#CCDFCC" stroke-width="9"/>
+  <circle cx="32" cy="32" r="5" fill="#006600"/>
+</svg>

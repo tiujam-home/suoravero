@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suora veroäänestys – Kymmenen siivua, 5 versiota</title>
+<style>
+  :root{
+    --green:#006600; --green-700:#0B5A12; --green-500:#3F8A3A; --green-200:#CCDFCC; --green-100:#E4EEE2; --green-50:#F3F7F1;
+    --sun:#F6EFC8; --ink:#2B2F2B; --ink-2:#5E665E;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",Oxygen,Ubuntu,Cantarell,"Fira Sans","Helvetica Neue",sans-serif;color:var(--ink);background:#E9EFE7;line-height:1.45}
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 64px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+  .lead{color:var(--ink-2);margin:0 0 28px;max-width:680px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+  .card{background:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(20,50,20,.06),0 8px 24px rgba(20,50,20,.07)}
+  .num{align-self:flex-start;font-size:12px;font-weight:700;color:var(--green);background:var(--green-100);border-radius:999px;padding:3px 10px}
+  .hero{display:flex;align-items:flex-end;gap:14px}
+  .hero svg{display:block}
+  .locks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .lock{display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px}
+  .lock b{font-size:13.5px;letter-spacing:-.01em;line-height:1.2}
+  .l1{background:var(--green-50)} .l2{background:var(--green)} .l2 b{color:#fff}
+  .l3{background:var(--sun)} .l4{background:#fff;box-shadow:inset 0 0 0 1px #E2E8E0}
+  .phone{display:flex;align-items:center;gap:10px;background:#1F2620;border-radius:16px;padding:12px}
+  .phone span{color:#fff;font-size:12px}
+  h2{margin:0;font-size:16px}
+  .idea{margin:0;font-size:13.5px;color:var(--ink-2)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags span{font-size:12px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--green-50);color:var(--green-700)}
+  .tags span.y{background:var(--sun);color:#5E4F0E}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Kymmenen siivua – 5 versiota</h1>
+  <p class="lead">Kymmenen pistettä kehänä, osa jo jaettu. Jokainen versio näkyy sovellusikonina neljässä koossa, nimen kanssa neljällä pohjalla ja puhelimen kotinäytöllä. Kolmessa versiossa on mukana lämmin keltainen.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+  const G = '#006600', G7 = '#0B5A12', G5 = '#3F8A3A', G2 = '#CCDFCC', G05 = '#F3F7F1', SUN = '#F6EFC8', SUNM = '#F1DF8C', SUND = '#E3C65A', W = '#FFFFFF';
+  const bg = c => `<rect width="64" height="64" rx="15" fill="${c}"/>`;
+  const pt = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [(32 + r * Math.cos(a)).toFixed(2), (32 + r * Math.sin(a)).toFixed(2)]; };
+  const arc = (i, r, gap) => { const [x1, y1] = pt(r, i * 36 + gap / 2), [x2, y2] = pt(r, i * 36 + 36 - gap / 2); return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`; };
+  const ring = (colors, { r = 17, w = 9, gap = 7, cap = 'butt' } = {}) =>
+    colors.map((c, i) => c.startsWith('o:')
+      ? `<path d="${arc(i, r, gap)}" fill="none" stroke="${c.slice(2)}" stroke-width="${w}" stroke-linecap="${cap}" stroke-opacity=".28"/>`
+      : `<path d="${arc(i, r, gap)}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="${cap}"/>`).join('');
+  const rep = (c, n) => Array(n).fill(c);
+
+  const logos = [
+    { name: 'A · Klassinen', tags: ['vihreä'],
+      idea: 'Alkuperäinen ehdotus hiottuna: seitsemän siivua jaettu, kolme vielä vapaana. Rauhallinen ja virallisen oloinen.',
+      svg: `${bg(G05)}${ring([...rep(G, 7), ...rep(G2, 3)])}<circle cx="32" cy="32" r="5" fill="${G}"/>` },
+    { name: 'B · Keltaiset siivut', tags: ['vihreä', 'keltainen'], y: true,
+      idea: 'Vihreä pohja ja keltaiset siivut. Erottuu parhaiten puhelimen kotinäytöllä ja on lähimpänä demon ilmettä.',
+      svg: `${bg(G)}${ring([...rep(SUN, 7), ...rep('o:' + W, 3)])}<circle cx="32" cy="32" r="5" fill="${SUN}"/>` },
+    { name: 'C · Sinun valintasi', tags: ['vihreä', 'keltainen'], y: true,
+      idea: 'Viisi vihreää siivua ja kaksi keltaista: keltaiset ovat sinun pisteesi, jotka muuttavat kokonaisuutta. Kertoo eniten.',
+      svg: `${bg(G05)}${ring([G, G, G, G5, G5, SUND, SUND, G2, G2, G2])}<circle cx="32" cy="32" r="5" fill="${G}"/>` },
+    { name: 'D · Aurinko', tags: ['keltainen', 'vihreä'], y: true,
+      idea: 'Lämmin keltainen pohja ja vihreät siivut, keskellä valkoinen kolikko. Pehmein ja ystävällisin versio.',
+      svg: `${bg(SUN)}${ring([...rep(G, 7), ...rep(W, 3)], { r: 17.5, w: 8.5 })}<circle cx="32" cy="32" r="8" fill="${W}"/><circle cx="32" cy="32" r="3.5" fill="${G}"/>` },
+    { name: 'E · Terälehdet', tags: ['vihreä'],
+      idea: 'Siivut pyöristettyinä terälehtinä, kuin kukka tai kello. Leikkisin versio, toimii hyvin myös animaationa.',
+      svg: `${bg(G)}${ring([...rep(W, 7), ...rep('o:' + W, 3)], { r: 17, w: 6.5, gap: 30, cap: 'round' })}<circle cx="32" cy="32" r="4.5" fill="${W}"/>` },
+  ];
+
+  const icon = (l, size) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${l.name}">${l.svg}</svg>`;
+  const lock = (l, cls) => `<div class="lock ${cls}">${icon(l, 30)}<b>Suora veroäänestys</b></div>`;
+  document.getElementById('grid').innerHTML = logos.map(l => `
+    <article class="card">
+      <span class="num">${l.name}</span>
+      <div class="hero">${icon(l, 120)}${icon(l, 56)}${icon(l, 36)}${icon(l, 20)}</div>
+      <div class="locks">${lock(l, 'l1')}${lock(l, 'l2')}${lock(l, 'l3')}${lock(l, 'l4')}</div>
+      <div class="phone">${icon(l, 44)}<span>Suora veroäänestys</span></div>
+      <p class="idea">${l.idea}</p>
+      <div class="tags">${l.tags.map(t => `<span class="${t === 'keltainen' ? 'y' : ''}">${t}</span>`).join('')}</div>
+    </article>`).join('');
+</script>
+</body>
+</html>

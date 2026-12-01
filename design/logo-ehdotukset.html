@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suora veroäänestys – logoehdotukset</title>
+<style>
+  :root{
+    --green:#006600; --green-700:#0B5A12; --green-500:#3F8A3A; --green-200:#CCDFCC; --green-100:#E4EEE2; --green-50:#F3F7F1;
+    --sun:#F6EFC8; --sun-ink:#5E4F0E; --ink:#2B2F2B; --ink-2:#5E665E; --line:#DCE4DA;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",Oxygen,Ubuntu,Cantarell,"Fira Sans","Helvetica Neue",sans-serif;color:var(--ink);background:#E9EFE7;line-height:1.45}
+  .page{max-width:1240px;margin:0 auto;padding:40px 24px 64px}
+  h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+  .lead{color:var(--ink-2);margin:0 0 28px;max-width:680px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}
+  .card{background:#fff;border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 1px 2px rgba(20,50,20,.06),0 8px 24px rgba(20,50,20,.07)}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .num{font-size:12px;font-weight:700;color:var(--green);background:var(--green-100);border-radius:999px;padding:3px 10px}
+  .hero{display:flex;align-items:flex-end;gap:16px}
+  .hero svg{display:block}
+  .sizes{display:flex;align-items:flex-end;gap:10px}
+  .lock{display:flex;align-items:center;gap:10px;background:var(--green-50);border-radius:14px;padding:10px 12px}
+  .lock b{font-size:15px;letter-spacing:-.01em}
+  .lock.dark{background:var(--green)}
+  .lock.dark b{color:#fff}
+  h2{margin:0;font-size:16px}
+  .idea{margin:0;font-size:13.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Suora veroäänestys – 10 logoehdotusta</h1>
+  <p class="lead">Jokainen ehdotus näkyy sovellusikonina isona ja pienenä sekä nimen kanssa vaalealla ja vihreällä pohjalla. Värit ovat demon omat: vihreä, vaalea vihreä ja lämmin keltainen.</p>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+  const G = '#006600', G7 = '#0B5A12', G5 = '#3F8A3A', G2 = '#CCDFCC', G05 = '#F3F7F1', SUN = '#F6EFC8', SUN2 = '#E9D98A', W = '#FFFFFF';
+  const bg = c => `<rect width="64" height="64" rx="15" fill="${c}"/>`;
+  const pt = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [(32 + r * Math.cos(a)).toFixed(2), (32 + r * Math.sin(a)).toFixed(2)]; };
+  const seg = (i, r, gap) => { const [x1, y1] = pt(r, i * 36 + gap / 2), [x2, y2] = pt(r, i * 36 + 36 - gap / 2); return `M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`; };
+
+  const logos = [
+    { name: 'Kolikko ja rasti', idea: 'Veroeuro, joka on hyväksytty. Yksinkertaisin ja helpoimmin tunnistettava.',
+      svg: `${bg(G)}<circle cx="32" cy="32" r="19" fill="${SUN}"/><circle cx="32" cy="32" r="15" fill="none" stroke="${SUN2}" stroke-width="1.5"/><path d="M23.5 32.5l6 6 11-12.5" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` },
+    { name: 'Kymmenen siivua', idea: 'Kymmenen pistettä kehänä, osa jo jaettu. Kertoo suoraan, miten appi toimii.',
+      svg: () => `${bg(G05)}${Array.from({ length: 10 }, (_, i) => `<path d="${seg(i, 17, 7)}" fill="none" stroke="${i < 7 ? G : G2}" stroke-width="9"/>`).join('')}<circle cx="32" cy="32" r="5" fill="${G}"/>` },
+    { name: 'Lipas', idea: 'Äänestyslipas, johon pudotetaan kolikko eikä paperilappua. Vero ja ääni samassa kuvassa.',
+      svg: `${bg(G)}<path d="M17 15h7M14 21h7" stroke="${G2}" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="19" r="9" fill="${SUN}"/><circle cx="38" cy="19" r="5.5" fill="none" stroke="${SUN2}" stroke-width="2"/><rect x="11" y="33" width="42" height="19" rx="5" fill="${G05}"/><rect x="28" y="31" width="20" height="5" rx="2.5" fill="${G7}"/>` },
+    { name: 'Suoraan perille', idea: 'Nuoli kulkee kolikon läpi suoraan ylös: rahasi menevät sinne, minne sanot.',
+      svg: `${bg(SUN)}<circle cx="32" cy="39" r="12" fill="none" stroke="${G}" stroke-width="4.5"/><path d="M32 53V11M23 20l9-9 9 9" fill="none" stroke="${G}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` },
+    { name: 'Pisteruudukko', idea: 'Kymmenen pistettä kahdessa rivissä, kuten appin laskurissa. Toimii myös animoituna.',
+      svg: () => `${bg(G)}${[0,1].map(r => [0,1,2,3,4].map(c => { const k = r * 5 + c, x = 16 + c * 8, y = 27 + r * 11; return k < 7 ? `<circle cx="${x}" cy="${y}" r="3.6" fill="${SUN}"/>` : `<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="${G2}" stroke-width="1.6"/>`; }).join('')).join('')}` },
+    { name: 'Jaettu kakku', idea: 'Verokakku palkkina, joka on jaettu osiin. Viittaa tulossivun kansan budjettiin.',
+      svg: `${bg(G05)}<rect x="12" y="20" width="16" height="24" rx="5" fill="${G}"/><rect x="30" y="20" width="10" height="24" rx="3" fill="${G5}"/><rect x="42" y="20" width="6" height="24" rx="3" fill="${G2}"/><rect x="50" y="20" width="2.5" height="24" rx="1.25" fill="${SUN2}"/>` },
+    { name: 'SV-monogrammi', idea: 'Nimen alkukirjaimet: S valkoisena ja V keltaisena. Klassinen ja vakava.',
+      svg: `${bg(G)}<path d="M29 19.5h-7.5a5.25 5.25 0 0 0 0 10.5h4a5.25 5.25 0 0 1 0 10.5H16.5" fill="none" stroke="${W}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 19.5l6.5 21 6.5-21" fill="none" stroke="${SUN}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` },
+    { name: 'Verso', idea: 'Kolikosta kasvaa taimi: verorahat kasvavat yhteiseksi hyväksi. Pehmein ja lämpimin.',
+      svg: `${bg(G05)}<ellipse cx="32" cy="48" rx="13" ry="4.5" fill="${SUN2}"/><path d="M32 46V27" stroke="${G}" stroke-width="4" stroke-linecap="round"/><path d="M32 33c-1-8-7-12-15-12 0 8 6 12 15 12z" fill="${G5}"/><path d="M32 29c1-8 7-12.5 15-12.5 0 8-6 12.5-15 12.5z" fill="${G}"/>` },
+    { name: 'Euro puhekuplassa', idea: 'Sinun äänesi rahasta. Puhekupla tekee siitä keskustelevan ja kansalaislähtöisen.',
+      svg: `${bg(G)}<path d="M20 14h24a8 8 0 0 1 8 8v13a8 8 0 0 1-8 8H30l-9 7v-7h-1a8 8 0 0 1-8-8V22a8 8 0 0 1 8-8z" fill="${W}"/><path d="M38.5 23.5a8 8 0 1 0 0 11" fill="none" stroke="${G}" stroke-width="3.6" stroke-linecap="round"/><path d="M23.5 27h10M23.5 31.5h10" stroke="${G}" stroke-width="3" stroke-linecap="round"/>` },
+    { name: 'Verolappu', idea: 'Tuttu verolappu, jossa on valintaruutu. Kytkee appin verokortin täyttämiseen.',
+      svg: `${bg(SUN)}<path d="M19 12h19l9 9v29a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3z" fill="${W}"/><path d="M38 12v6a3 3 0 0 0 3 3h6" fill="${G2}"/><path d="M22 22h11M22 27h18" stroke="${G2}" stroke-width="2.4" stroke-linecap="round"/><rect x="21.5" y="33" width="13" height="13" rx="3" fill="${G}"/><path d="M24.5 39.5l2.5 2.5 5-5.5" fill="none" stroke="${W}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 37h5M38 42h3" stroke="${G2}" stroke-width="2.4" stroke-linecap="round"/>` },
+  ];
+
+  const icon = (l, size) => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${l.name}">${typeof l.svg === 'function' ? l.svg() : l.svg}</svg>`;
+  document.getElementById('grid').innerHTML = logos.map((l, i) => `
+    <article class="card">
+      <div class="top"><span class="num">${i + 1}</span></div>
+      <div class="hero">${icon(l, 112)}<div class="sizes">${icon(l, 48)}${icon(l, 32)}${icon(l, 20)}</div></div>
+      <div class="lock">${icon(l, 32)}<b>Suora veroäänestys</b></div>
+      <div class="lock dark">${icon(l, 32)}<b>Suora veroäänestys</b></div>
+      <h2>${l.name}</h2>
+      <p class="idea">${l.idea}</p>
+    </article>`).join('');
+</script>
+</body>
+</html>
