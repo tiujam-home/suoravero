@@ -81,7 +81,7 @@
 
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
-    return `${brand('Suora veroäänestys', 'Konseptidemo')}
+    return `${brand('Suora veroäänestys', 'Konseptidemo. Luvut ovat esimerkkejä')}
     <main>
       <div><h1 class="hello">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
