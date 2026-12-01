@@ -12,6 +12,7 @@
     taxOwn: false,
     alloc: { valtio: Array(10).fill(0), kunta: Array(10).fill(0) },
     confirmed: { valtio: false, kunta: false },
+    base: { valtio: null, kunta: null }, // puolue, jonka jaosta käyttäjä lähti liikkeelle
   });
   let state;
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE)) || {}); }
@@ -114,19 +115,46 @@
   }
 
   const lockIcon = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
-  const lockedCard = lvl => {
+  const lockedCard = (lvl, inResults) => {
     const Lk = LEVELS[lvl].locked;
     return `<section class="locked" aria-label="Pakolliset menot, lukittu osuus">
         <span class="ic">${svg(lockIcon, '#5E665E', 18)}</span>
         <span class="t"><span class="hd"><b>Pakolliset menot</b><span class="lk">Lukittu</span></span>
           <span class="amt">${Math.round(Lk.share * 100)} % · ${eur(lockedTax(lvl))}</span>
-          <span>${Lk.items.join(', ')}. Maksetaan joka tapauksessa, joten pisteesi jakavat loput ${eur(freeTax(lvl))}.</span></span>
+          <span>${Lk.items.join(', ')}. ${inResults ? 'Maksetaan joka tapauksessa, joten ne eivät olleet äänestettävissä ja pysyvät samoina.' : `Maksetaan joka tapauksessa, joten pisteesi jakavat loput ${eur(freeTax(lvl))}.`}</span></span>
       </section>`;
   };
 
   // Haamupisteet: 10 pistepalloa, nykyinen osuus näkyy niiden takana haaleana alueena.
-  const DOT_PITCH = 19; // pallo 14 px + väli 5 px
+  const DOT_PITCH = 17; // pallo 13 px + väli 4 px (sama kuin .pts-tyyleissä)
   const ptsTxt = n => n.toLocaleString('fi-FI') + ' p';
+  // Yhteinen pallorivi jako- ja tulosnäkymälle. fill voi olla murtoluku (tuloksissa), viimeinen pallo täyttyy osittain.
+  const dots = (fill, ghost, pal) => `<span class="pts" aria-hidden="true">
+      <span class="ghost" style="width:${3 + ghost * DOT_PITCH - 2.5}px;background:${pal.bg};border-color:${pal.bar}"></span>
+      ${Array.from({ length: TOTAL }, (_, k) => {
+        const f = Math.max(0, Math.min(1, fill - k));
+        if (f >= 0.999) return `<i style="background:${pal.bar};box-shadow:none"></i>`;
+        if (f > 0.05) return `<i style="background:linear-gradient(90deg,${pal.bar} ${f * 100}%,transparent ${f * 100}%)"></i>`;
+        return '<i></i>';
+      }).join('')}
+    </span>`;
+
+  // Periaate: vapaa, oma valinta ensin. Puolueisiin verrataan vasta oman jaon jälkeen,
+  // ja jos puolueen jaon ottaa käyttöön, se on vain muokattava lähtökohta.
+  const baseModified = lvl => {
+    const b = state.base[lvl];
+    return b && state.alloc[lvl].some((v, i) => v !== LEVELS[lvl].parties[b].profile[i]);
+  };
+  const baseNote = lvl => {
+    const b = state.base[lvl];
+    if (!b) return used(lvl) ? '' : `<p class="choice">Mieti itse, mihin sinun verosi menisivät. Oikeaa vastausta ei ole. Puolueisiin voit verrata, kun olet jakanut pisteesi.</p>`;
+    return `<section class="basenote" style="--pc:${PARTIES[b].color}">
+        <span class="badge" style="background:${PARTIES[b].color}">${b}</span>
+        <span class="t"><b>Pohjana ${PARTIES[b].name}:n jako${baseModified(lvl) ? ' · muokattu' : ''}</b>
+          <span>Siirrä pisteitä vapaasti. Jaosta tulee sinun, kun vahvistat sen.</span>
+          <button class="link" data-action="clear-base">Tyhjennä ja aloita alusta</button></span>
+      </section>`;
+  };
 
   function allocate(lvl) {
     const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = freeTax(lvl) / TOTAL;
@@ -139,6 +167,7 @@
           <span>${used(lvl)} / 10 jaettu</span>
           <span class="per">1 piste = <strong>${eur(per)}</strong></span></div>
       </section>
+      ${baseNote(lvl)}
       <p class="cats-hint"><span><i class="dot"></i>Sinun pisteesi</span><span><i class="gh"></i>Nykyinen budjetti</span></p>
       <section class="cats">
         ${L.cats.map((c, i) => `
@@ -151,10 +180,7 @@
             <button class="p" data-inc="${i}" ${r ? '' : 'disabled'} aria-label="Lisää: ${c.name}">${svg('M12 6v12M6 12h12', 'currentColor', 14, 2.6)}</button>
           </span>
           <span class="ghostrow" aria-label="Sinä ${a[i]} p, nyt ${ptsTxt(L.current[i])}">
-            <span class="pts" aria-hidden="true">
-              <span class="ghost" style="width:${3 + L.current[i] * DOT_PITCH - 2.5}px;background:${PALETTE[c.c].bg};border-color:${PALETTE[c.c].bar}"></span>
-              ${Array.from({ length: TOTAL }, (_, k) => `<i${k < a[i] ? ` style="background:${PALETTE[c.c].bar};box-shadow:none"` : ''}></i>`).join('')}
-            </span>
+            ${dots(a[i], L.current[i], PALETTE[c.c])}
             <span class="nw">nyt ${ptsTxt(L.current[i])}</span>
           </span>
         </div>`).join('')}
@@ -165,7 +191,6 @@
     <div class="foot">
       ${r ? `<button class="btn" disabled>Jaa vielä ${r} ${r === 1 ? 'piste' : 'pistettä'}</button>`
           : `<button class="btn" data-go="vertailu/${lvl}">Jatka</button>`}
-      <button class="link" data-go="vertailu/${lvl}">Tai ota pohjaksi puolueen jako</button>
     </div>`;
   }
 
@@ -194,12 +219,12 @@
         ${stack(lvl, prof)}
         <div class="legend">${shown.map(({ c }) => `<span><i style="background:${PALETTE[c.c].bar}"></i>${c.name.split(/,| ja /)[0]}</span>`).join('')}${left(lvl) ? '<span><i style="background:#E4E9E2"></i>Jakamatta</span>' : ''}</div>
       </section>
-      ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Napauta puoluetta vertaillaksesi. Voit ottaa sen jaon pohjaksi ja muokata vapaasti.' : 'Jaa ensin muutama piste, niin näet, kuka on lähimpänä sinua.')}
+      ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Vertailu on tietoa, ei suositus. Sinun jakosi on yhtä arvokas, vaikka se ei muistuttaisi yhtäkään puoluetta.' : 'Jaa ensin pisteesi, niin näet, kuka on lähimpänä sinua.')}
     </main>
     <div class="foot">
-      <button class="btn ghost" data-action="adopt" data-party="${sel}">Käytä ${p.name}:n jakoa</button>
       ${left(lvl) ? `<button class="btn" data-go="jako/${lvl}">Palaa jakamaan</button>`
                   : `<button class="btn" data-go="vahvista/${lvl}">Jatka omalla jaolla</button>`}
+      <button class="link" data-action="adopt" data-party="${sel}">Vaihda ${p.name}:n jakoon ja muokkaa sitä</button>
     </div>`;
   }
 
@@ -211,7 +236,8 @@
     return `${bar('Tarkista jakosi', 'vertailu/' + lvl)}
     <main>
       <section class="card">
-        <h2 class="h2">${title} · ${eur(levelTax(lvl))}</h2>
+        <h2 class="h2" style="margin-bottom:4px">${title} · ${eur(levelTax(lvl))}</h2>
+        <p class="origin">${state.base[lvl] ? `Lähtökohtana ${PARTIES[state.base[lvl]].name}:n jako${baseModified(lvl) ? ', jota muokkasit' : ' sellaisenaan'}` : 'Oma jakosi'}</p>
         <div style="margin-bottom:10px">${stack(lvl, a, 14, true)}</div>
         ${rows.map(({ c, v }) => `<div class="sum"><span><i style="background:${PALETTE[c.c].bar}"></i>${c.name}</span><b>${v} p · ${eur(v * per)}</b></div>`).join('')}
         <div class="sum lockrow"><span>${svg(lockIcon, 'currentColor', 14)}Pakolliset menot (lukittu)</span><b>${eur(lockedTax(lvl))}</b></div>
@@ -240,27 +266,33 @@
   function resultsBody(lvl) {
     const L = LEVELS[lvl];
     const { final, p } = computeResults(lvl);
-    // Osuudet kaikista veroista: äänestettävä osa skaalataan, pakolliset menot ovat lukittu oma rivinsä.
-    const ls = L.locked.share, k = (1 - ls) * 10;
-    const rows = L.cats.map((c, i) => ({ c, f: final[i] * k, cur: L.current[i] * k })).sort((x, y) => y.f - x.f);
-    const max = Math.max(ls * 100, ...rows.map(r => Math.max(r.f, r.cur)));
-    const gap = rows.reduce((b, r) => Math.abs(r.f - r.cur) > Math.abs(b.f - b.cur) ? r : b, rows[0]);
-    const diff = gap.f - gap.cur;
+    // Samat pallorivit kuin jakonäkymässä: pisteinä ja prosentteina äänestettävistä veroista.
+    // Pakolliset menot ovat lukittu oma korttinsa listan lopussa.
+    const ls = L.locked.share;
+    const rows = L.cats.map((c, i) => ({ c, pts: final[i], cur: L.current[i] })).sort((x, y) => y.pts - x.pts);
+    const gap = rows.reduce((b, r) => Math.abs(r.pts - r.cur) > Math.abs(b.pts - b.cur) ? r : b, rows[0]);
+    const diff = (gap.pts - gap.cur) * 10;
     return `
       <div class="kpis">
         <div class="kpi"><b>${Math.round(p * 100)} %</b><span>äänioikeutetuista jakoi pisteensä</span></div>
         <div class="kpi"><b>${Math.round((1 - p) * 100)} %</b><span>äänestettävistä veroeuroista jaettiin puolueiden kautta</span></div>
       </div>
-      <section class="card">
-        <h2 class="h2">Kansan budjetti vs. nykyinen</h2>
-        <div class="cmp">
-          ${rows.map(r => `<span class="n" title="${r.c.name}">${r.c.name.split(/,| ja /)[0]}</span><span class="b"><i class="k" style="width:${r.f / max * 100}%"></i><i class="t" style="width:${r.cur / max * 100}%"></i></span><span class="v">${pct(r.f)}</span>`).join('')}
-          <span class="n lockn">${svg(lockIcon, 'currentColor', 13)}Pakolliset</span><span class="b"><i class="l" style="width:${ls * 100 / max * 100}%"></i><i class="l" style="width:${ls * 100 / max * 100}%"></i></span><span class="v lockn">${pct(ls * 100)}</span>
-        </div>
-        <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan budjetti</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span><span><i style="background:#B9C2B7"></i>Lukittu</span></div>
-        <p class="note">Osuudet kaikista ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista. Pakolliset menot (${pct(ls * 100)}) ovat lukittuja, joten ne ovat samat molemmissa.</p>
-        <p class="note">Suurin ero: <b>${gap.c.name}</b> ${diff > 0 ? '+' : '−'}${pct(Math.abs(diff))}-yks. nykyiseen verrattuna.</p>
+      <h2 class="h2 sect">Kansan budjetti vs. nykyinen</h2>
+      <p class="cats-hint"><span><i class="dot"></i>Kansan budjetti</span><span><i class="gh"></i>Nykyinen budjetti</span></p>
+      <section class="cats">
+        ${rows.map(r => `
+        <div class="cat res">
+          <span class="ic" style="background:${PALETTE[r.c.c].bg}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
+          <span class="t"><b>${r.c.name}</b></span>
+          <span class="rv">${pct(r.pts * 10)}</span>
+          <span class="ghostrow" aria-label="Kansan budjetti ${pct(r.pts * 10)}, nyt ${pct(r.cur * 10)}">
+            ${dots(r.pts, r.cur, PALETTE[r.c.c])}
+            <span class="nw">nyt ${pct(r.cur * 10)}</span>
+          </span>
+        </div>`).join('')}
       </section>
+      <p class="note sect">Osuudet äänestettävistä ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista, 1 pallo = 10 %. Suurin ero: <b>${gap.c.name}</b> ${diff > 0 ? '+' : '−'}${pct(Math.abs(diff))}-yks. nykyiseen verrattuna.</p>
+      ${lockedCard(lvl, true)}
       <section class="card">
         <h2 class="h2">Äänestämättä jääneiden osuus puolueille</h2>
         <div class="stack">${Object.keys(L.parties).map(k => `<i style="flex:${L.parties[k].result};background:${PARTIES[k].color}"></i>`).join('')}</div>
@@ -349,8 +381,9 @@
       case 'pick': ui.cmp[lvl] = el.dataset.party; render(); break;
       case 'adopt':
         state.alloc[lvl] = LEVELS[lvl].parties[el.dataset.party].profile.slice();
+        state.base[lvl] = el.dataset.party;
         state.confirmed[lvl] = false; save();
-        toast(PARTIES[el.dataset.party].name + ':n jako otettu pohjaksi');
+        toast(PARTIES[el.dataset.party].name + ':n jako pohjana – muokkaa vapaasti');
         go('jako/' + lvl); break;
       case 'confirm': {
         const l = el.dataset.level;
@@ -359,6 +392,9 @@
         toast('Ääni vahvistettu – kiitos!');
         go(other ? '' : 'tulokset/' + l); break;
       }
+      case 'clear-base':
+        state.alloc[lvl] = Array(10).fill(0); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
+        focusHeading(); toast('Jako tyhjennetty'); break;
       case 'reset':
         state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.editTax = false; save(); render(); toast('Demo nollattu'); break;
       case 'edit-tax': {

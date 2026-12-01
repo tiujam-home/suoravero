@@ -111,6 +111,15 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .cmp .lockn{color:var(--ink-2);display:flex;align-items:center;gap:4px}
 .cmp .v.lockn{justify-content:flex-end}
 .cmp .b i.l{background:#B9C2B7}
+/* Puoluepohja: näkyvä muistutus, että jako on vain lähtökohta */
+.basenote{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:var(--r-lg);padding:14px 16px;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 35%,#fff),var(--shadow)}
+.basenote .badge{width:32px;height:32px;font-size:14px}
+.basenote .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.basenote .t b{font-size:16px}
+.basenote .t span{font-size:14.5px;color:var(--ink-2)}
+.basenote .link{align-self:flex-start;padding:4px 0 0;font-size:14.5px}
+.choice{margin:0 6px;font-size:15px;color:var(--ink-2)}
+.origin{margin:0 0 12px;font-size:14.5px;color:var(--ink-2)}
 .cats{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px 0}
 .cat{display:flex;align-items:center;gap:12px;padding:9px 14px}
 .cat + .cat{border-top:1px solid var(--line)}
@@ -121,9 +130,12 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 /* Rivi: kuvake, nimi ja stepperi ylhäällä; sinä vs nyt -palkit koko leveydellä alla */
 .cats .cat{display:grid;grid-template-columns:34px minmax(0,1fr) auto;row-gap:8px}
 /* Haamupisteet: omat pisteet täytettyinä palloina, nykyinen osuus haaleana alueena niiden takana */
+.cat.res .rv{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.h2.sect{margin:6px 6px -2px}
+.note.sect{margin:0 6px}
 .ghostrow{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.pts{position:relative;display:flex;gap:5px;padding:3px}
-.pts i{position:relative;width:14px;height:14px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #CBD4C9;display:block;transition:background .15s}
+.pts{position:relative;display:flex;gap:4px;padding:3px;flex:0 0 auto}
+.pts i{position:relative;width:13px;height:13px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #CBD4C9;display:block;transition:background .15s}
 .pts .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;border:1.5px dashed;opacity:.9}
 .ghostrow .nw{font-size:13px;color:#6F786E;white-space:nowrap}
 .cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:14px;color:var(--ink-2)}

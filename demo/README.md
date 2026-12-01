@@ -26,4 +26,13 @@ Avaa sitten http://localhost:5173 (mieluiten puhelinkokoisessa ikkunassa).
 4. Vahvistus – yhteenveto ja selitys siitä, mitä tapahtuu, jos ei äänestä
 5. Tulokset – kansan budjetti vs. nykyinen, osallistumisasteen liukusäädin
 
+## Suunnitteluperiaate: vapaa, oma valinta ensin
+
+Demo painottaa käyttäjän omaa pohdintaa puoluevalinnan sijaan. Puolueen jaon näkeminen ennen omaa jakoa ankkuroisi valintaa, joten:
+
+- Jakonäkymässä ei ole oikotietä puolueen jakoon. Tyhjässä näkymässä kehotetaan miettimään itse ja kerrotaan, että puolueisiin voi verrata oman jaon jälkeen.
+- Puoluevertailu avautuu vasta, kun pisteet on jaettu. Sen pääpainike on "Jatka omalla jaolla", ja puolueen jakoon vaihtaminen on toissijainen linkki. Vertailu esitetään tietona, ei suosituksena.
+- Jos käyttäjä vaihtaa puolueen jakoon, näkyvissä on "Pohjana Puolue X:n jako", tieto muokkauksesta ja mahdollisuus tyhjentää ja aloittaa alusta.
+- Vahvistusnäkymä kertoo, onko jako oma vai puolueen pohjalta (sellaisenaan tai muokattuna).
+
 Lopullinen budjetti = osallistumisaste × äänestäneiden jako + (1 − osallistumisaste) × puolueprofiilit vaalituloksen suhteessa.
