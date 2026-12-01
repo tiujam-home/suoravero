@@ -38,6 +38,8 @@ const LEVELS = {
     icon: 'M3 21h18M5 21V10M19 21V10M9 21v-7M15 21v-7M12 3l9 5H3z',
     share: 0.58, // demo-oletus: osuus kaikista veroista
     election: 'eduskuntavaalien',
+    // Pakolliset menot: maksetaan joka tapauksessa, joten ne eivät ole äänestettävissä (esimerkkiosuus).
+    locked: { share: 0.15, items: ['Valtionvelan korot', 'EU-jäsenmaksu', 'Muut sitovat sopimukset'] },
     cats: [
       { id: 'terveys', name: 'Terveys ja sote', icon: 'heart', c: 'red' },
       { id: 'sosiaali', name: 'Sosiaaliturva ja eläkkeet', icon: 'people', c: 'violet' },
@@ -64,6 +66,7 @@ const LEVELS = {
     icon: 'M3 21h18M4 21V9l6-4 6 4v12M16 21v-8h4v8M8 12h4M8 16h4',
     share: 0.42,
     election: 'kuntavaalien',
+    locked: { share: 0.10, items: ['Lainojen korot ja lyhennykset', 'Lakisääteiset vastuut'] },
     cats: [
       { id: 'paivakodit', name: 'Päiväkodit', icon: 'child', c: 'red' },
       { id: 'koulut', name: 'Koulut', icon: 'cap', c: 'blue' },

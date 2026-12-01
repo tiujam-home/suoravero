@@ -24,8 +24,10 @@
   const used = lvl => sum(state.alloc[lvl]);
   const left = lvl => TOTAL - used(lvl);
   const levelTax = lvl => lvl === 'valtio' ? Math.round(state.tax * LEVELS.valtio.share) : state.tax - Math.round(state.tax * LEVELS.valtio.share);
+  const lockedTax = lvl => Math.round(levelTax(lvl) * LEVELS[lvl].locked.share);
+  const freeTax = lvl => levelTax(lvl) - lockedTax(lvl);
   const eur = n => Math.round(n).toLocaleString('fi-FI') + '\u00a0€';
-  const pct = n => (Math.round(n * 10) / 10).toLocaleString('fi-FI') + ' %';
+  const pct = n => (Math.round(n * 10) / 10).toLocaleString('fi-FI') + ' %';
   const similarity = (a, b) => Math.round(100 * (1 - a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / (2 * TOTAL)));
   const svg = (d, stroke, size = 18, sw = 2) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -43,10 +45,12 @@
   const seg = (lvl, base) => `<div class="seg" role="tablist">${Object.keys(LEVELS).map(k =>
     `<button role="tab" aria-selected="${k === lvl}" class="${k === lvl ? 'on' : ''}" data-go="${base}/${k}">${k === 'kunta' ? 'Kunta · ' + DEMO.municipality : LEVELS[k].label}</button>`).join('')}</div>`;
   const tip = (d, html) => `<div class="tip">${svg(d, 'currentColor', 18)}<span>${html}</span></div>`;
-  const stack = (lvl, arr, h) => {
+  const stack = (lvl, arr, h, withLocked) => {
     const cats = LEVELS[lvl].cats;
     const rest = TOTAL - sum(arr);
-    return `<div class="stack"${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
+    // Lukittu osuus suhteessa 10 pisteeseen: share / (1 - share) * 10.
+    const ls = LEVELS[lvl].locked.share, lockFlex = ls / (1 - ls) * TOTAL;
+    return `<div class="stack"${h ? ` style="height:${h}px"` : ''}>${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" title="Pakolliset menot (lukittu)"></i>` : ''}${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
   };
   const statusChip = lvl => state.confirmed[lvl]
     ? '<span class="chip done">✓ Vahvistettu</span>'
@@ -84,7 +88,7 @@
       ${Object.keys(LEVELS).map(l => `
       <button class="card vote" data-go="jako/${l}">
         <span class="ic">${svg(LEVELS[l].icon, '#006600', 22)}</span>
-        <span><span class="vh">${l === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : LEVELS[l].title}</span><span class="vp">${eur(levelTax(l))} · 1 piste = ${eur(levelTax(l) / TOTAL)}</span>${statusChip(l)}</span>
+        <span><span class="vh">${l === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : LEVELS[l].title}</span><span class="vp">${eur(levelTax(l))} · 1 piste = ${eur(freeTax(l) / TOTAL)}</span>${statusChip(l)}</span>
         <span class="go">${chevron}</span>
       </button>`).join('')}
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
@@ -97,8 +101,19 @@
     </div>`;
   }
 
+  const lockIcon = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
+  const lockedCard = lvl => {
+    const Lk = LEVELS[lvl].locked;
+    return `<section class="locked" aria-label="Pakolliset menot, lukittu osuus">
+        <span class="ic">${svg(lockIcon, '#5E665E', 18)}</span>
+        <span class="t"><span class="hd"><b>Pakolliset menot</b><span class="lk">Lukittu</span></span>
+          <span class="amt">${Math.round(Lk.share * 100)} % · ${eur(lockedTax(lvl))}</span>
+          <span>${Lk.items.join(', ')}. Maksetaan joka tapauksessa, joten pisteesi jakavat loput ${eur(freeTax(lvl))}.</span></span>
+      </section>`;
+  };
+
   function allocate(lvl) {
-    const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = levelTax(lvl) / TOTAL;
+    const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = freeTax(lvl) / TOTAL;
     return `${bar('Mihin verosi menisivät?', '')}
     <main>
       ${seg(lvl, 'jako')}
@@ -106,6 +121,7 @@
         <div class="left"><b>${r ? `${r} ${r === 1 ? 'piste' : 'pistettä'} jäljellä` : 'Kaikki jaettu!'}</b>${used(lvl)} / 10 jaettu · 1 p = ${eur(per)}</div>
         <div class="dots" aria-hidden="true">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i < used(lvl) ? '' : 'e'}"></i>`).join('')}</div>
       </section>
+      ${lockedCard(lvl)}
       <section class="cats">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
@@ -162,7 +178,7 @@
   }
 
   function confirmView(lvl) {
-    const L = LEVELS[lvl], a = state.alloc[lvl], per = levelTax(lvl) / TOTAL;
+    const L = LEVELS[lvl], a = state.alloc[lvl], per = freeTax(lvl) / TOTAL;
     if (left(lvl)) return allocate(lvl);
     const rows = L.cats.map((c, i) => ({ c, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v);
     const title = lvl === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : L.title;
@@ -170,8 +186,9 @@
     <main>
       <section class="card">
         <h2 class="h2">${title} · ${eur(levelTax(lvl))}</h2>
-        <div style="margin-bottom:10px">${stack(lvl, a, 14)}</div>
+        <div style="margin-bottom:10px">${stack(lvl, a, 14, true)}</div>
         ${rows.map(({ c, v }) => `<div class="sum"><span><i style="background:${PALETTE[c.c].bar}"></i>${c.name}</span><b>${v} p · ${eur(v * per)}</b></div>`).join('')}
+        <div class="sum lockrow"><span>${svg(lockIcon, 'currentColor', 14)}Pakolliset menot (lukittu)</span><b>${eur(lockedTax(lvl))}</b></div>
       </section>
       <section class="info">
         <h3>Entä jos en äänestä?</h3>
@@ -197,27 +214,31 @@
   function resultsBody(lvl) {
     const L = LEVELS[lvl];
     const { final, p } = computeResults(lvl);
-    const rows = L.cats.map((c, i) => ({ c, f: final[i] * 10, cur: L.current[i] * 10, me: state.alloc[lvl][i] * 10 })).sort((x, y) => y.f - x.f);
-    const max = Math.max(...rows.map(r => Math.max(r.f, r.cur)));
+    // Osuudet kaikista veroista: äänestettävä osa skaalataan, pakolliset menot ovat lukittu oma rivinsä.
+    const ls = L.locked.share, k = (1 - ls) * 10;
+    const rows = L.cats.map((c, i) => ({ c, f: final[i] * k, cur: L.current[i] * k })).sort((x, y) => y.f - x.f);
+    const max = Math.max(ls * 100, ...rows.map(r => Math.max(r.f, r.cur)));
     const gap = rows.reduce((b, r) => Math.abs(r.f - r.cur) > Math.abs(b.f - b.cur) ? r : b, rows[0]);
     const diff = gap.f - gap.cur;
     return `
       <div class="kpis">
         <div class="kpi"><b>${Math.round(p * 100)} %</b><span>äänioikeutetuista jakoi pisteensä</span></div>
-        <div class="kpi"><b>${Math.round((1 - p) * 100)} %</b><span>veroeuroista jaettiin puolueiden kautta</span></div>
+        <div class="kpi"><b>${Math.round((1 - p) * 100)} %</b><span>äänestettävistä veroeuroista jaettiin puolueiden kautta</span></div>
       </div>
       <section class="card">
         <h2 class="h2">Kansan budjetti vs. nykyinen</h2>
         <div class="cmp">
+          <span class="n lockn">${svg(lockIcon, 'currentColor', 13)}Pakolliset</span><span class="b"><i class="l" style="width:${ls * 100 / max * 100}%"></i><i class="l" style="width:${ls * 100 / max * 100}%"></i></span><span class="v lockn">${pct(ls * 100)}</span>
           ${rows.map(r => `<span class="n" title="${r.c.name}">${r.c.name.split(/,| ja /)[0]}</span><span class="b"><i class="k" style="width:${r.f / max * 100}%"></i><i class="t" style="width:${r.cur / max * 100}%"></i></span><span class="v">${pct(r.f)}</span>`).join('')}
         </div>
-        <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan budjetti</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span></div>
+        <div class="legend"><span><i style="background:#3F8A3A"></i>Kansan budjetti</span><span><i style="background:#CCDFCC"></i>Nykyinen budjetti</span><span><i style="background:#B9C2B7"></i>Lukittu</span></div>
+        <p class="note">Osuudet kaikista ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista. Pakolliset menot (${pct(ls * 100)}) ovat lukittuja, joten ne ovat samat molemmissa.</p>
         <p class="note">Suurin ero: <b>${gap.c.name}</b> ${diff > 0 ? '+' : '−'}${pct(Math.abs(diff))}-yks. nykyiseen verrattuna.</p>
       </section>
       <section class="card">
         <h2 class="h2">Äänestämättä jääneiden osuus puolueille</h2>
         <div class="stack">${Object.keys(L.parties).map(k => `<i style="flex:${L.parties[k].result};background:${PARTIES[k].color}"></i>`).join('')}</div>
-        <div class="legend">${Object.keys(L.parties).map(k => `<span><i style="background:${PARTIES[k].color}"></i>${PARTIES[k].name} ${pct((1 - p) * L.parties[k].result)}</span>`).join('')}</div>
+        <div class="legend">${Object.keys(L.parties).map(k => `<span><i style="background:${PARTIES[k].color}"></i>${PARTIES[k].name} ${pct((1 - p) * (1 - ls) * L.parties[k].result)}</span>`).join('')}</div>
         <p class="note">Osuudet kaikista veroeuroista, jaettu ${L.election} tuloksen (${Object.keys(L.parties).map(k => k + ' ' + L.parties[k].result + ' %').join(', ')}) mukaan.</p>
       </section>`;
   }
