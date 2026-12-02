@@ -113,7 +113,7 @@
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
-    return `${brand('Suora veroäänestys', 'Konseptidemo. Luvut ovat esimerkkejä')}
+    return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
       <div><h1 class="hello" tabindex="-1">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
@@ -130,6 +130,7 @@
         </button>`;
       }).join('')}</div>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
+      <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.</p>
     </main>
     <div class="foot">
       ${next ? `<button class="btn" data-go="jako/${next}">Jaa verot</button>`
@@ -172,7 +173,7 @@
   };
   const baseNote = lvl => {
     const b = state.base[lvl];
-    if (!b) return used(lvl) ? '' : `<p class="choice">Mieti itse, mihin sinun verosi menisivät. Oikeaa vastausta ei ole. Puolueisiin voit verrata, kun olet jakanut pisteesi.</p>`;
+    if (!b) return '';
     return `<section class="basenote" style="--pc:${PARTIES[b].color}">
         <span class="badge" style="background:${PARTIES[b].color}">${b}</span>
         <span class="t"><b>Pohjana ${PARTIES[b].name}:n jako${baseModified(lvl) ? ' · muokattu' : ''}</b>
