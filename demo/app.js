@@ -34,7 +34,7 @@
   let state;
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE)) || {}); }
   catch (e) { state = blank(); }
-  const ui = { cmp: {}, part: DEMO.participation, editTax: false };
+  const ui = { cmp: {}, part: DEMO.participation };
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* demo */ } };
 
   // ---------- apurit ----------
@@ -115,13 +115,14 @@
   // ---------- näkymät ----------
   function taxForm() {
     const picks = [5000, 10000, 15000, 25000];
-    return `<form class="hero taxform" data-form="tax" novalidate>
+    // Lomake on etusivun avattavan Verosi-askeleen sisältö, joten se käyttää samaa vaaleaa tyyliä kuin muut askeleet.
+    return `<form class="taxform" data-form="tax" novalidate>
         <label class="k" for="tax">Paljonko maksoit veroja vuonna ${DEMO.year - 1}?</label>
         <div class="field"><input id="tax" type="text" inputmode="numeric" autocomplete="off" value="${state.tax}" aria-describedby="taxErr taxHint"><span aria-hidden="true">€</span></div>
         <p class="err" id="taxErr" role="alert"></p>
         <div class="quick">${picks.map(v => `<button type="button" data-action="tax-pick" data-v="${v}">${eur(v)}</button>`).join('')}</div>
         <p class="hint" id="taxHint">Summan löydät verotuspäätöksestäsi. Demo ei tallenna sitä minnekään.</p>
-        <div class="actions"><button type="button" class="cancel" data-action="cancel-tax">Peruuta</button><button type="submit" class="ok">Tallenna</button></div>
+        <div class="actions"><button type="button" class="btn ghost" data-action="cancel-tax">Peruuta</button><button type="submit" class="btn">Tallenna</button></div>
       </form>`;
   }
 
@@ -178,11 +179,7 @@
       <div><div class="prog"><span>Sinun äänestyksesi</span><b>${doneSteps}/4 valmis</b></div>
       <div class="pbar" aria-hidden="true"><i style="width:${doneSteps * 25}%"></i></div></div>
       <ol class="path card" aria-label="Äänestyksen vaiheet">
-        ${ui.editTax ? `<li>${taxForm()}</li>` : `
-        <li class="pstep">
-          <span class="prow">${pnum(1, 'ok')}<span class="pt"><b>Verosi</b><span class="pm">${eur(state.tax)} · ${state.taxOwn ? 'oma summa' : 'esimerkki'}</span></span>
-          <button class="plink" data-action="edit-tax" aria-label="Muuta verosummaa">Muuta</button></span>
-        </li>`}
+        ${stepItem('vero', 1, 'ok', 'Verosi', `${eur(state.tax)} · ${state.taxOwn ? 'syöttämäsi summa' : 'esimerkkisumma'}`, '', taxForm(), { open: openKey === 'vero' })}
         ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 2, next, openKey)).join('')}
         ${resultStep(next, done, openKey)}
       </ol>
@@ -542,24 +539,13 @@
         state.alloc[lvl] = Array(10).fill(0); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
         focusHeading(); toast('Jako tyhjennetty'); break;
       case 'reset':
-        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.editTax = false; ui.open = undefined; save(); render(); toast('Demo nollattu'); track('nollaus'); break;
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.open = undefined; save(); render(); toast('Demo nollattu'); track('nollaus'); break;
       case 'toggle': {
         const k = el.dataset.step;
-        // Ei uudelleenpiirtoa: vaihdetaan vain luokat, jotta CSS-siirtymät näkyvät.
-        ui.open = ui.shown = ui.shown === k ? null : k;
-        app.querySelectorAll('.phead[data-action="toggle"]').forEach(b => {
-          const o = b.dataset.step === ui.open;
-          b.setAttribute('aria-expanded', o);
-          b.closest('.pstep').classList.toggle('open', o);
-        });
+        setOpen(ui.shown === k ? null : k);
         break;
       }
-      case 'edit-tax': {
-        ui.editTax = true; render();
-        const inp = document.getElementById('tax'); inp.focus(); inp.select(); break;
-      }
-      case 'cancel-tax':
-        ui.editTax = false; render(); document.querySelector('[data-action="edit-tax"]').focus(); break;
+      case 'cancel-tax': cancelTax(); break;
       case 'tax-pick': {
         const inp = document.getElementById('tax'); inp.value = el.dataset.v; inp.focus(); break;
       }
@@ -575,13 +561,13 @@
       document.getElementById('taxErr').textContent = 'Syötä summa euroina, esimerkiksi 8400.';
       inp.setAttribute('aria-invalid', 'true'); inp.focus(); return;
     }
-    state.tax = Math.min(v, 1e7); state.taxOwn = true; ui.editTax = false; save(); render(); track('verosumma');
-    // Fokus takaisin Muuta-napille, ettei näppäimistön käyttäjä putoa sivun alkuun.
-    document.querySelector('[data-action="edit-tax"]').focus();
-    toast('Verosumma päivitetty');
+    state.tax = Math.min(v, 1e7); state.taxOwn = true; save(); track('verosumma');
+    // Suljetaan ensin animoiden, piirretään sitten uusilla euromäärillä (kaikki askeleet kiinni).
+    setOpen(null); focusVero(); toast('Verosumma päivitetty');
+    setTimeout(() => { if (!currentLevel() && ui.open === null) { render(); focusVero(); } }, 320);
   });
   app.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && ui.editTax) { ui.editTax = false; render(); document.querySelector('[data-action="edit-tax"]').focus(); }
+    if (e.key === 'Escape' && e.target.closest && e.target.closest('[data-form="tax"]')) cancelTax();
   });
   app.addEventListener('input', e => {
     if (e.target.id === 'tax') {
@@ -589,6 +575,23 @@
       if (e.target.value) { e.target.removeAttribute('aria-invalid'); document.getElementById('taxErr').textContent = ''; }
     }
   });
+  // Avaa yhden etusivun askeleen (tai null = kaikki kiinni) ilman uudelleenpiirtoa, jotta CSS-siirtymät näkyvät.
+  function setOpen(k) {
+    ui.open = ui.shown = k;
+    app.querySelectorAll('.phead[data-action="toggle"]').forEach(b => {
+      const o = b.dataset.step === k;
+      b.setAttribute('aria-expanded', o);
+      b.closest('.pstep').classList.toggle('open', o);
+    });
+  }
+  const focusVero = () => { const b = app.querySelector('[data-step="vero"]'); if (b) b.focus(); };
+  // Peruuta: palautetaan kenttä tallennettuun summaan ja suljetaan Verosi-askel.
+  function cancelTax() {
+    const inp = document.getElementById('tax');
+    if (inp) { inp.value = state.tax; inp.removeAttribute('aria-invalid'); document.getElementById('taxErr').textContent = ''; }
+    setOpen(null); focusVero();
+  }
+
   // Työkaluvihjeet palkkien osille ([data-tip]): hiirellä hover, kosketuksella napautus.
   const tipBox = document.createElement('div');
   tipBox.className = 'tipbox'; tipBox.setAttribute('role', 'tooltip'); tipBox.hidden = true;
