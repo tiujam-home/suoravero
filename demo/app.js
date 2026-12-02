@@ -115,7 +115,7 @@
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
     return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
-      <div><h1 class="hello" tabindex="-1">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
+      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Nyt vuoden ${DEMO.year} budjetti on äänestyksessä. Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista lasketaan kansan budjetti.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
       <div class="votes">${Object.keys(LEVELS).map(l => {
         // Laatta: rengas kertoo tilan, euromäärä isona, alla rivi ja toimintoteksti. Seuraava askel saa vihreän reunuksen.
