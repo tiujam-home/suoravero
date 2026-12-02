@@ -104,7 +104,7 @@
   // Etusivu askelpolkuna: 1 verosi, 2 valtio, 3 kunta, 4 kansan budjetti.
   // Nykyinen askel on auki ja sisältää oman napin; tehdyt ja tulevat askeleet ovat tiiviitä rivejä.
   const checkPath = 'M5 12.5l4.5 4.5L19 7.5';
-  const pnum = (n, kind) => `<span class="pnum ${kind}" aria-hidden="true">${kind === 'ok' ? svg(checkPath, 'currentColor', 15, 3) : kind === 'lock' ? svg(lockIcon, 'currentColor', 14, 2.2) : n}</span>`;
+  const pnum = (n, kind) => `<span class="pnum ${kind}" aria-hidden="true">${kind === 'ok' ? svg(checkPath, 'currentColor', 15, 3) : n}</span>`;
   function levelStep(l, n, next) {
     const u = used(l), ok = state.confirmed[l];
     const title = l === 'kunta' ? `Kunnan verot · ${DEMO.municipality}` : 'Valtion verot';
@@ -133,7 +133,7 @@
       </button></li>`;
     return `
       <li class="card pstep muted">
-        <span class="prow">${pnum(4, 'lock')}<span class="pt"><b>Kansan budjetti</b><span class="pm">Aukeaa, kun olet vahvistanut jakosi</span></span></span>
+        <span class="prow">${pnum(4, 'todo')}<span class="pt"><b>Kansan budjetti</b><span class="pm">Aukeaa, kun olet vahvistanut jakosi</span></span><span class="plock" aria-hidden="true">${svg(lockIcon, 'currentColor', 30, 1.7)}</span></span>
       </li>`;
   }
   function home() {
