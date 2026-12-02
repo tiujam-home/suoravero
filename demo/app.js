@@ -115,7 +115,7 @@
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
     return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
-      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Nyt vuoden ${DEMO.year} budjetti on äänestyksessä. Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista lasketaan kansan budjetti.</p></div>
+      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista lasketaan kansan budjetti.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
       <div class="votes">${Object.keys(LEVELS).map(l => {
         // Laatta: rengas kertoo tilan, euromäärä isona, alla rivi ja toimintoteksti. Seuraava askel saa vihreän reunuksen.
@@ -133,7 +133,7 @@
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.</p>
     </main>
     <div class="foot">
-      ${next ? `<button class="btn" data-go="jako/${next}">Jaa verot</button>`
+      ${next ? `<button class="btn" data-go="jako/${next}">${done ? `Jaa vielä ${next === 'kunta' ? 'kuntaverot' : 'valtionverot'}` : 'Jaa verot'}</button>`
              : `<button class="btn" data-go="tulokset/valtio">Katso tulokset</button>`}
       ${next && done ? `<button class="btn ghost" data-go="tulokset/${done}">Katso tulokset</button>` : ''}
       <button class="link" data-action="reset">Nollaa demo</button>
