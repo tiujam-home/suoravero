@@ -64,18 +64,27 @@
   };
   // Pisteympyrä: kymmenen siivua kuten logossa, jaetut pisteet kategorioiden väreissä.
   // mini: etusivun laatan pieni rengas. Siivut samat, keskellä vain jaettujen pisteiden määrä tai vahvistuksen rasti.
-  const pointRing = (lvl, size, mini) => {
-    const a = state.alloc[lvl], cats = LEVELS[lvl].cats, r = left(lvl);
+  // Kymmenen siivun kehä annetusta jaosta (käyttäjän tai puolueen), viewBox 0 0 100 100.
+  const ringSegs = (lvl, a) => {
+    const cats = LEVELS[lvl].cats;
     // Jokainen siivu on kaksi puolikasta, koska pisteitä jaetaan puolen pisteen tarkkuudella.
     const fills = cats.flatMap((c, i) => Array(Math.round(a[i] / STEP)).fill(PALETTE[c.c].bar));
     const p = deg => { const t = (deg - 90) * Math.PI / 180; return `${(50 + 38 * Math.cos(t)).toFixed(2)} ${(50 + 38 * Math.sin(t)).toFixed(2)}`; };
     // Kymmenen siivua ilman väliviivaa puolikkaiden välissä: yhtenäinen siivu piirretään yhtenä kaarena,
     // ja vain eriväriset puolikkaat jaetaan kahdeksi kaareksi (puolikas täyttö näkyy silti).
     const arc = (s, e, c) => `<path d="M${p(s)}A38 38 0 0 1 ${p(e)}" fill="none" stroke="${c}" stroke-width="14"/>`;
-    const segs = Array.from({ length: TOTAL }, (_, i) => {
+    return Array.from({ length: TOTAL }, (_, i) => {
       const s = i * 36 + 3, e = s + 30, c1 = fills[2 * i] || '#E4E9E2', c2 = fills[2 * i + 1] || '#E4E9E2';
       return c1 === c2 ? arc(s, e, c1) : arc(s, s + 15.4, c1) + arc(s + 15, e, c2);
     }).join('');
+  };
+  // Puolueen pallo logon tapaan: kehällä puolueen jako, keskellä sen kategorian väri, jolle puolue antoi eniten pisteitä.
+  const partyRing = (lvl, k, size) => {
+    const prof = LEVELS[lvl].parties[k].profile, top = prof.indexOf(Math.max(...prof));
+    return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ringSegs(lvl, prof)}<circle cx="50" cy="50" r="23" fill="${PALETTE[LEVELS[lvl].cats[top].c].bar}"/></svg>`;
+  };
+  const pointRing = (lvl, size, mini) => {
+    const r = left(lvl), segs = ringSegs(lvl, state.alloc[lvl]);
     const check = `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (mini) {
       const u = used(lvl);
@@ -218,7 +227,7 @@
     const b = state.base[lvl];
     if (!b) return '';
     return `<section class="basenote" style="--pc:${PARTIES[b].color}">
-        <span class="badge" style="background:${PARTIES[b].color}">${b}</span>
+        ${partyRing(lvl, b, 40)}
         <span class="t"><b>Pohjana ${PARTIES[b].name}:n jako${baseModified(lvl) ? ' · muokattu' : ''}</b>
           <span>Siirrä pisteitä vapaasti. Jaosta tulee sinun, kun vahvistat sen.</span>
           <button class="link" data-action="clear-base">Tyhjennä ja aloita alusta</button></span>
@@ -274,10 +283,10 @@
     return `${bar('Kuka ajattelee kuten sinä?', 'jako/' + lvl)}
     <main>
       ${seg(lvl, 'vertailu')}
-      <section class="card" style="padding:6px 18px">
+      <section class="card matches">
         ${ranked.map(({ k, s }) => `
         <button class="match ${k === sel ? 'sel' : ''}" data-action="pick" data-party="${k}" aria-pressed="${k === sel}">
-          <span class="badge" style="background:${PARTIES[k].color}">${k}</span>
+          ${partyRing(lvl, k, 52)}
           <span class="t"><b>${PARTIES[k].name}</b><small>${PARTIES[k].tagline}</small><span class="bar"><i style="width:${used(lvl) ? s : 0}%"></i></span></span>
           <span class="pct">${used(lvl) ? s + ' %' : '–'}</span>
         </button>`).join('')}
