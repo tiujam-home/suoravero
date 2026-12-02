@@ -88,8 +88,10 @@
     const check = `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (mini) {
       const u = used(lvl);
-      const c = state.confirmed[lvl] ? check
-        : `<text x="50" y="61" text-anchor="middle" font-size="${Number.isInteger(u) ? 32 : 25}" font-weight="700" fill="${u ? '#1F2A1F' : '#8A938A'}">${num(u)}</text>`;
+      // Vahvistetussa kehässä ei rastia (se peittäisi jaon värit); rasti näkyy jo rivin numeropallossa.
+      // Aloittamattomassa kehässä näytetään jaettavat 10 pistettä vihreällä (ei harmaata nollaa, joka näyttää passiiviselta).
+      const c = state.confirmed[lvl] ? ''
+        : `<text x="50" y="61" text-anchor="middle" font-size="${Number.isInteger(u) ? 32 : 25}" font-weight="700" fill="${u ? '#1F2A1F' : '#006600'}">${num(u || TOTAL)}</text>`;
       return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${c}</svg>`;
     }
     const center = r
@@ -97,7 +99,7 @@
       : check;
     return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
   };
-  const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(48)}</div><div class="name">${title}<small>${small}</small></div></header>`;
+  const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(64)}</div><div class="name">${title}${small ? `<small>${small}</small>` : ''}</div></header>`;
   const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title" tabindex="-1">${title}</h1></header>`;
   // Valitsin vaihtaa näkymää, joten se on navigaatio (aria-current), ei välilehtiryhmä.
   const seg = (lvl, base) => `<nav class="seg" aria-label="Valtio vai kunta">${Object.keys(LEVELS).map(k =>
@@ -126,21 +128,22 @@
       </form>`;
   }
 
-  // Etusivu askelpolkuna: 1 verosi, 2 valtio, 3 kunta, 4 kansan budjetti.
+  // Etusivu askelpolkuna: 1 valtio, 2 kunta, 3 kansan budjetti (verosumma on erillinen asetusrivi yllä).
   // Nykyinen askel on auki ja sisältää oman napin; tehdyt ja tulevat askeleet ovat tiiviitä rivejä.
   const checkPath = 'M5 12.5l4.5 4.5L19 7.5';
   const pnum = (n, kind) => `<span class="pnum ${kind}" aria-hidden="true">${kind === 'ok' ? svg(checkPath, 'currentColor', 15, 3) : n}</span>`;
-  // Avattava askel (Verosi): otsikkorivi on nappi, joka avaa tai sulkee sisällön animoiden.
-  // side näkyy oikeassa reunassa vain suljettuna; avattuna sama tieto on isompana sisällössä.
-  // Sisältö on aina DOMissa, jotta avaus ja sulkeminen voidaan animoida (CSS: .pdet).
-  function stepItem(key, n, kind, title, meta, side, body, { cur, open, muted }) {
+  // Verosumma on asetus eikä vaihe, joten se on oma rivinsä numeroidun polun yläpuolella.
+  // Rivi on nappi, joka avaa tai sulkee lomakkeen animoiden (sama .pstep/.pdet-mekaniikka kuin askeleilla).
+  // Sisältö on aina DOMissa, jotta avaus ja sulkeminen voidaan animoida.
+  function taxBar(open) {
+    const label = state.taxOwn ? `Oma verosi <b>${eur(state.tax)}</b>` : `Esimerkkivero <b>${eur(state.tax)}</b>`;
     return `
-      <li class="pstep${cur ? ' cur' : ''}${open ? ' open' : ''}${muted ? ' muted' : ''}"${cur ? ' aria-current="step"' : ''}>
-        <button class="prow phead" data-action="toggle" data-step="${key}" aria-expanded="${open}" aria-controls="ps-${key}">
-          ${pnum(n, kind)}<span class="pt"><b>${title}</b><span class="pm">${meta}</span></span>${side ? `<span class="pside">${side}</span>` : ''}<span class="chev">${svg('M6 9l6 6 6-6', 'currentColor', 18, 2.2)}</span>
+      <section class="pstep taxbar card${open ? ' open' : ''}" aria-label="Verosumma">
+        <button class="prow phead" data-action="toggle" data-step="vero" aria-expanded="${open}" aria-controls="ps-vero">
+          <span class="tbic" aria-hidden="true">${svg('M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5', 'currentColor', 16, 2)}</span><span class="tbt">${label}</span><span class="pside tbact">${state.taxOwn ? 'Muuta' : 'Syötä oma'}</span><span class="chev">${svg('M6 9l6 6 6-6', 'currentColor', 18, 2.2)}</span>
         </button>
-        <div class="pdet" id="ps-${key}"><div class="pclip"><div class="pin">${body}</div></div></div>
-      </li>`;
+        <div class="pdet" id="ps-vero"><div class="pclip"><div class="pin">${taxForm()}</div></div></div>
+      </section>`;
   }
   // Polku etenee aina järjestyksessä, joten vain nykyinen askel on auki (eikä sitä voi sulkea).
   // Tehdyt ja aloitetut askeleet ovat rivejä, joista pääsee jatkamaan; tulevat ja lukitut eivät ole klikattavia.
@@ -162,19 +165,24 @@
     const u = used(l), ok = state.confirmed[l];
     const title = l === 'kunta' ? `Kunnan verot · ${DEMO.municipality}` : 'Valtion verot';
     const gen = l === 'kunta' ? 'kunnan' : 'valtion';
+    // Iso euromäärä saa selitteen, ja pakollisten menojen osuus kerrotaan, jotta 10 × pisteen arvo täsmää jaettavaan summaan.
     if (l === next) return curStep(n, title, `
-          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pv">${eur(levelTax(l))}</span><span class="pm">${u ? `${num(u)}/10 jaettu` : `1 piste = ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
+          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pk">${l === 'kunta' ? 'Kunnan' : 'Valtion'} osuus veroistasi</span><span class="pv">${eur(levelTax(l))}</span><span class="pm">josta ${eur(lockedTax(l))} pakollisiin menoihin</span><span class="pm">${u ? `<b>${num(u)}/10 pistettä</b> jaettu` : `Jaat <b>${eur(freeTax(l))}</b> · 1 piste ${freeTax(l) % TOTAL ? '≈' : '='} ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
           <button class="btn" data-go="jako/${l}">${u ? `Jatka ${gen} jakoa` : `Aloita ${gen} jako`}</button>`);
     if (ok) return stepRow(n, 'ok', title, `${eur(levelTax(l))} · vahvistettu`, pointRing(l, 38, true), `jako/${l}`);
     if (u) return stepRow(n, 'todo', title, `${eur(levelTax(l))} · ${num(u)}/10 jaettu`, pointRing(l, 38, true), `jako/${l}`);
-    return stepRow(n, 'todo', title, `${eur(levelTax(l))} · ei vielä jaettu`, '', null, true);
+    // Polku etenee järjestyksessä: kerrotaan, milloin tämä askel on vuorossa.
+    return stepRow(n, 'todo', title, `${eur(levelTax(l))} · vuorossa ${next === 'kunta' ? 'kunnan' : 'valtion'} jaon jälkeen`, '', null, true);
   }
   function resultStep(next, done) {
-    if (!next) return curStep(4, 'Kansan budjetti', `
+    // Kaikki tehty: kansan budjetin lisäksi kehotetaan jakamaan demo, koska palvelu kasvaa jakamalla.
+    if (!next) return curStep(3, 'Kansan budjetti', `
           <p class="pnote">Molemmat jakosi on vahvistettu. Katso, mihin kansa jakoi verot ja miten oma jakosi vertautuu siihen.</p>
-          <button class="btn" data-go="tulokset/valtio">Katso kansan budjetti</button>`);
-    if (done) return stepRow(4, 'todo', 'Kansan budjetti', `${done === 'kunta' ? 'Kunnan' : 'Valtion'} tulokset ovat auki`, '', `tulokset/${done}`);
-    return stepRow(4, 'todo', 'Kansan budjetti', 'Aukeaa, kun olet vahvistanut jakosi', `<span class="plock" aria-hidden="true">${svg(lockIcon, 'currentColor', 30, 1.7)}</span>`, null, true);
+          <button class="btn" data-go="tulokset/valtio">Katso kansan budjetti</button>
+          <p class="pnote">Mitä useampi jakaa veronsa, sitä paremmin kansan tahto näkyy.</p>
+          <button class="btn ghost" data-action="share-demo">${svg(shareIcon, 'currentColor', 18)}Jaa demo eteenpäin</button>`);
+    if (done) return stepRow(3, 'todo', 'Kansan budjetti', `${done === 'kunta' ? 'Kunnan' : 'Valtion'} tulokset ovat auki`, '', `tulokset/${done}`);
+    return stepRow(3, 'todo', 'Kansan budjetti', 'Näet, mihin kansa jakoi verot. Aukeaa, kun olet vahvistanut jakosi.', `<span class="plock" aria-hidden="true">${svg(lockIcon, 'currentColor', 30, 1.7)}</span>`, null, true);
   }
   // Etusivun lyhyet tiedot: määräaika, osallistuminen ja yksityisyys.
   const facts = () => `<ul class="facts">
@@ -188,18 +196,24 @@
     const fresh = !Object.keys(LEVELS).some(l => used(l) || state.confirmed[l]);
     // Vain Verosi on avattava (valinnainen oma summa); muut askeleet seuraavat polkua.
     const taxOpen = ui.shown = ui.open === 'vero' ? 'vero' : null;
-    return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
+    // Ensikävijälle näkyvä otsikko ja johdanto; palaavalle kävijälle otsikko vain ruudunlukijalle.
+    // Ensikävijällä otsikko kertoo viestin, joten bannerin alaotsikko jätetään pois (ei kahta kilpailevaa otsikkoa).
+    return `${brand('Suora veroäänestys', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
     <main>
-      <h1 class="visually-hidden" tabindex="-1">Suora veroäänestys</h1>
-      ${fresh ? `<p class="lead">Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista syntyy kansan budjetti.</p>` : ''}
+      ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jaa 10 pistettä valtion ja 10 kunnan<br> menoihin</h1><p class="lead">Kaikkien jaoista syntyy kansan budjetti.</p></div>`
+        : `<h1 class="visually-hidden" tabindex="-1">Suora veroäänestys</h1>`}
+      ${taxBar(taxOpen === 'vero')}
       <ol class="path card" aria-label="Äänestyksen vaiheet">
-        ${stepItem('vero', 1, state.taxOwn ? 'ok' : 'todo', state.taxOwn ? 'Verosi' : 'Verosi <span class="opt">(valinnainen)</span>', state.taxOwn ? `${eur(state.tax)} · syöttämäsi summa` : `Käytössä esimerkki ${eur(state.tax)}`, '', taxForm(), { open: taxOpen === 'vero' })}
-        ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 2, next)).join('')}
+        ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 1, next)).join('')}
         ${resultStep(next, done)}
       </ol>
       ${facts()}
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
-      <div class="homelinks"><button class="link" data-go="tietoa">Tietoa konseptista</button><button class="link subtle" data-action="reset">Nollaa demo</button></div>
+      ${ui.confirmReset ? `
+      <div class="resetask" role="group" aria-labelledby="resetQ">
+        <p id="resetQ">Nollataanko demo? Verosummasi ja molemmat jakosi poistetaan.</p>
+        <div class="actions"><button class="btn ghost" data-action="reset-cancel">Peruuta</button><button class="btn danger" data-action="reset-yes">Nollaa</button></div>
+      </div>` : `<div class="homelinks"><button class="link" data-go="tietoa">Tietoa konseptista</button><button class="link subtle" data-action="reset">Nollaa demo</button></div>`}
     </main>`;
   }
 
@@ -499,12 +513,15 @@
   }
 
   // ---------- oman jaon jakaminen ----------
-  async function shareMine(lvl) {
+  function shareMine(lvl) {
     const a = state.alloc[lvl], cats = LEVELS[lvl].cats;
     const top = cats.map((c, i) => ({ n: c.name, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v).slice(0, 4)
       .map(x => `${x.n} ${pct(x.v * 10)}`).join(', ');
+    return shareText(`Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${top}. Mihin sinun verosi menisivät? Kokeile Suora veroäänestys -demoa:`);
+  }
+  const shareDemo = () => shareText('Jaoin veroni Suora veroäänestys -demossa. Mihin sinun verosi menisivät? Kokeile:');
+  async function shareText(text) {
     const url = location.href.split('#')[0];
-    const text = `Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${top}. Mihin sinun verosi menisivät? Kokeile Suora veroäänestys -demoa:`;
     try {
       if (navigator.share) { await navigator.share({ title: 'Suora veroäänestys', text, url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -549,13 +566,19 @@
         go(other ? '' : 'tulokset/' + l); break;
       }
       case 'share': track('jaa'); shareMine(el.dataset.level); break;
+      case 'share-demo': track('jaa'); shareDemo(); break;
       case 'clear-base':
         state.alloc[lvl] = Array(10).fill(0); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
         focusHeading(); toast('Jako tyhjennetty'); break;
+      // Nollaus pyyhkii kaikki jaot, joten se kysytään ensin sivulla itsellään.
+      // (Selaimen confirm() ei toimi kaikissa upotuksissa, esim. Clauden artefaktissa se palauttaa heti false.)
       case 'reset':
-        // Nollaus pyyhkii kaikki jaot, joten se kysytään ensin.
-        if (!confirm('Nollataanko demo? Verosummasi ja molemmat jakosi poistetaan.')) break;
-        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.open = undefined; save(); render(); toast('Demo nollattu'); track('nollaus'); break;
+        ui.confirmReset = true; render(); app.querySelector('[data-action="reset-cancel"]').focus(); break;
+      case 'reset-cancel':
+        ui.confirmReset = false; render(); app.querySelector('[data-action="reset"]').focus(); break;
+      case 'reset-yes':
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.open = undefined; ui.confirmReset = false; save(); render();
+        focusHeading(); toast('Demo nollattu'); track('nollaus'); break;
       case 'toggle': {
         const k = el.dataset.step;
         setOpen(ui.shown === k ? null : k);
@@ -630,7 +653,7 @@
   });
   window.addEventListener('scroll', hideTip, { passive: true });
 
-  window.addEventListener('hashchange', () => { ui.open = undefined; hideTip(); render(); focusHeading(); });
+  window.addEventListener('hashchange', () => { ui.open = undefined; ui.confirmReset = false; hideTip(); render(); focusHeading(); });
   render();
   trackOnce('kaynti');
 })();
