@@ -168,7 +168,7 @@
       </ol>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
-      <button class="link reset" data-action="reset">Nollaa demo</button>
+      <div class="homelinks"><button class="link" data-go="tietoa">Tietoa konseptista</button><button class="link" data-action="reset">Nollaa demo</button></div>
     </main>`;
   }
 
@@ -392,13 +392,43 @@
     </div>`;
   }
 
+  // ---------- tietoa konseptista ----------
+  // Vastaukset ensimmäisiin kysymyksiin, joita demo herättää. Kuvaa demon todellista mallia.
+  const FAQ = [
+    ['Mikä tämä on?',
+      `Konseptidemo ajatuksesta, jossa jokainen voisi kertoa, mihin hänen verorahansa pitäisi käyttää. Jaat 10 pistettä valtion ja kunnan menoihin, ja kaikkien jaoista lasketaan kansan budjetti. Demo ei ole virallinen palvelu, ja sen luvut ovat esimerkkejä.`],
+    ['Olisiko äänestys sitova?',
+      `Ei nykyisellä lailla. Perustuslain mukaan valtion talousarviosta päättää eduskunta, ja kunnan talousarviosta päättää valtuusto. Ensimmäinen askel olisi neuvoa-antava äänestys, jonka tulos olisi päättäjien käytössä. Sitovuus vaatisi lainmuutoksia.`],
+    ['Miten pisteistä tulee budjetti?',
+      `Kaikkien jakojen keskiarvosta. Euromäärät vain havainnollistavat, mitä pisteet tarkoittaisivat sinun veroissasi. Äänestämättä jättäneiden osuus jaetaan eduskunta- ja kuntavaalien tuloksen mukaan puolueiden ilmoittamilla jaoilla.`],
+    ['Painaako enemmän veroja maksavan ääni enemmän?',
+      `Ei. Jokaisen jako painaa yhtä paljon, maksoi hän veroja paljon tai vähän: yksi ihminen, yksi ääni. Harkitsimme myös Ayn Randin ajattelua mukailevaa mallia, jossa ääni painaisi maksettujen verojen mukaan, eli jokainen päättäisi enemmän omista euroistaan. Valitsimme samanarvoisen painon, koska verojen mukainen paino olisi todennäköisesti perustuslain yhdenvertaisuusperiaatteen vastainen.`],
+    ['Miksi kaikkea ei voi jakaa?',
+      `Osa menoista on maksettava joka tapauksessa, kuten velan korot ja sopimuksiin sidotut maksut. Ne on lukittu, ja pisteet jakavat vain loput. Demon lukittu osuus on yksinkertaistettu esimerkki: todellisuudessa suuri osa menoista on lakisääteisiä.`],
+    ['Kuka voisi äänestää?',
+      `Äänioikeutetut, vahvasti tunnistautuneina esimerkiksi Suomi.fi-tunnistuksella. Näin jokaisella on yksi ääni tasoa kohden. Kuten vaaleissa, ääni ei saisi olla yhdistettävissä äänestäjään.`],
+    ['Miksi puolueet ovat mukana?',
+      `Puolueet julkaisisivat omat jakonsa samassa muodossa, joten niitä voi verrata omaan jakoon. Vertailu on vapaaehtoinen ja avautuu vasta, kun olet jakanut pisteesi, jotta valinta on oma.`],
+    ['Mitä minusta tallennetaan?',
+      `Demossa jakosi ja verosummasi tallentuvat vain omaan selaimeesi, eivätkä ne lähde minnekään. ${COUNTER ? 'Sivuston käyttöä lasketaan nimettömästi, ilman evästeitä ja henkilötietoja: vain kuinka monta kertaa esimerkiksi jako on vahvistettu.' : 'Mitään ei lähetetä palvelimelle.'}`],
+  ];
+  function about() {
+    return `${bar('Tietoa konseptista', '')}
+    <main>
+      <p class="sub" style="margin-top:0">Vastauksia kysymyksiin, joita suora veroäänestys herättää.</p>
+      ${FAQ.map(([q, a]) => `<section class="card faq"><h2 class="h2">${q}</h2><p>${a}</p></section>`).join('')}
+    </main>
+    <div class="foot"><button class="btn" data-go="">Takaisin etusivulle</button></div>`;
+  }
+
   // ---------- reititys ----------
   const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results };
   function render() {
     // Reitit ovat muotoa #jako-valtio (pelkkä #nimi toimii myös jaetuissa linkeissä).
     const [view, lvl] = location.hash.replace(/^#/, '').split('-');
     const fn = routes[view];
-    app.innerHTML = fn && LEVELS[lvl] ? fn(lvl) : home();
+    app.innerHTML = view === 'tietoa' ? about() : fn && LEVELS[lvl] ? fn(lvl) : home();
+    if (view === 'tietoa') trackOnce('tietoa');
     if (view === 'vertailu' && LEVELS[lvl]) trackOnce('vertailu');
     if (view === 'tulokset' && state.confirmed[lvl]) trackOnce('tulokset');
   }

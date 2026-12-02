@@ -15,6 +15,7 @@ const TAPAHTUMAT = [
     'jaa'                => '"Jaa oma jakosi" painettu',
     'verosumma'          => 'Oma verosumma syötetty',
     'nollaus'            => 'Demo nollattu',
+    'tietoa'             => 'Tietoa konseptista avattu',
 ];
 
 // Luvut tallennetaan .php-tiedostoon, joka alkaa exit-rivillä: selaimella avattuna se ei näytä mitään,
