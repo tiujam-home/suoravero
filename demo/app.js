@@ -212,7 +212,7 @@
     // Ensikävijällä otsikko kertoo viestin, joten bannerin alaotsikko jätetään pois (ei kahta kilpailevaa otsikkoa).
     return `${brand('Kansan budjetti', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
     <main>
-      ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jaa 10 pistettä valtion ja 10 kunnan<br> menoihin</h1><p class="lead">Kaikkien jaoista syntyy kansan budjetti.</p>
+      ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jos sinä saisit päättää, mihin<br> verosi menisivät?</h1><p class="lead">Nyt saat. Jaa 10&nbsp;pistettä valtiolle ja&nbsp;10&nbsp;kunnalle.</p>
         ${aboutText()}</div>`
         : `<h1 class="visually-hidden" tabindex="-1">Kansan budjetti</h1>`}
       ${taxBar(taxOpen === 'vero')}
