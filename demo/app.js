@@ -191,7 +191,7 @@
     return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
       <h1 class="visually-hidden" tabindex="-1">Suora veroäänestys</h1>
-      ${fresh ? `<p class="lead">Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista syntyy kansan budjetti. Vie noin 3 minuuttia.</p>` : ''}
+      ${fresh ? `<p class="lead">Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista syntyy kansan budjetti.</p>` : ''}
       <ol class="path card" aria-label="Äänestyksen vaiheet">
         ${stepItem('vero', 1, state.taxOwn ? 'ok' : 'todo', state.taxOwn ? 'Verosi' : 'Verosi <span class="opt">(valinnainen)</span>', state.taxOwn ? `${eur(state.tax)} · syöttämäsi summa` : `Käytössä esimerkki ${eur(state.tax)}`, '', taxForm(), { open: taxOpen === 'vero' })}
         ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 2, next)).join('')}
