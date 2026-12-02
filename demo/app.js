@@ -35,6 +35,8 @@
   const pisteWord = n => n === 1 ? 'piste' : 'pistettä';
   const listText = (lvl, arr) => LEVELS[lvl].cats.map((c, i) => arr[i] ? `${c.name} ${num(arr[i])} p` : '').filter(Boolean).join(', ') || 'ei pisteitä';
   const similarity = (a, b) => Math.round(100 * (1 - a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / (2 * TOTAL)));
+  // Tuttu jakokuvake: kolme pistettä viivoin yhdistettynä.
+  const shareIcon = 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4';
   const svg = (d, stroke, size = 18, sw = 2) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   const chevron = svg('M9 5l7 7-7 7', '#006600', 14, 2.5);
@@ -52,9 +54,12 @@
     // Jokainen siivu on kaksi puolikasta, koska pisteitä jaetaan puolen pisteen tarkkuudella.
     const fills = cats.flatMap((c, i) => Array(Math.round(a[i] / STEP)).fill(PALETTE[c.c].bar));
     const p = deg => { const t = (deg - 90) * Math.PI / 180; return `${(50 + 38 * Math.cos(t)).toFixed(2)} ${(50 + 38 * Math.sin(t)).toFixed(2)}`; };
-    const segs = Array.from({ length: TOTAL * 2 }, (_, h) => {
-      const s = Math.floor(h / 2) * 36 + 3 + (h % 2) * 15, e = s + 15 - (h % 2 ? 0 : 0.8);
-      return `<path d="M${p(s)}A38 38 0 0 1 ${p(e)}" fill="none" stroke="${fills[h] || '#E4E9E2'}" stroke-width="14"/>`;
+    // Kymmenen siivua ilman väliviivaa puolikkaiden välissä: yhtenäinen siivu piirretään yhtenä kaarena,
+    // ja vain eriväriset puolikkaat jaetaan kahdeksi kaareksi (puolikas täyttö näkyy silti).
+    const arc = (s, e, c) => `<path d="M${p(s)}A38 38 0 0 1 ${p(e)}" fill="none" stroke="${c}" stroke-width="14"/>`;
+    const segs = Array.from({ length: TOTAL }, (_, i) => {
+      const s = i * 36 + 3, e = s + 30, c1 = fills[2 * i] || '#E4E9E2', c2 = fills[2 * i + 1] || '#E4E9E2';
+      return c1 === c2 ? arc(s, e, c1) : arc(s, s + 15.4, c1) + arc(s + 15, e, c2);
     }).join('');
     const center = r
       ? `<text x="50" y="52" text-anchor="middle" font-size="${Number.isInteger(r) ? 26 : 21}" font-weight="700" fill="#1F2A1F">${num(r)}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="#5E665E">jäljellä</text>`
@@ -342,7 +347,7 @@
       <p class="note center">Esimerkkidata, ei todellisia lukuja.</p>
     </main>
     <div class="foot">
-      <button class="btn" data-action="share" data-level="${lvl}">Jaa oma jakosi</button>
+      <button class="btn" data-action="share" data-level="${lvl}">${svg(shareIcon, 'currentColor', 20)}Jaa oma jakosi</button>
       <button class="btn ghost" data-go="">Takaisin etusivulle</button>
     </div>`;
   }
