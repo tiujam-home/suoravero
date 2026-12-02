@@ -24,7 +24,7 @@ Avaa sitten http://localhost:5173 (mieluiten puhelinkokoisessa ikkunassa).
 2. Pisteiden jako – 10 pistettä, erikseen valtio ja kunta
 3. Puoluevertailu – osuvuus %, oma jako vs. puolueen jako, puolueen jaon käyttö pohjana
 4. Vahvistus – yhteenveto ja selitys siitä, mitä tapahtuu, jos ei äänestä
-5. Tulokset – kansan budjetti vs. nykyinen, osallistumisasteen liukusäädin
+5. Tulokset – kuka jakoi verot (itse vs. puolueiden kautta), kansan budjetti vs. nykyinen
 
 ## Suunnitteluperiaate: vapaa, oma valinta ensin
 

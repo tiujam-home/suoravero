@@ -81,17 +81,28 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:999px;padding:4px 10px}
 .chip.todo{background:var(--sun);color:var(--sun-ink)}
 .chip.done{background:var(--green-100);color:var(--green)}
-/* Valtio ja kunta rinnakkaisina laattoina; rengas sama kuin jakonäkymässä ja logossa */
-.votes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.vote{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;border:0;text-align:left;color:inherit;padding:14px}
-.vote.next{box-shadow:inset 0 0 0 2px var(--green),var(--shadow)}
-.vote .vtop{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
-.vote .vk{font-size:16px;font-weight:650;line-height:1.25;padding-top:2px;min-width:0}
-.vote .mun{display:block;font-weight:400;color:var(--ink-2);font-size:15px}
-.vote .ring{flex:0 0 auto}
-.vote .vv{font-size:24px;font-weight:750;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
-.vote .vp{font-size:15px;color:var(--ink-2)}
-.vote .vcta{margin-top:6px;font-size:16px;font-weight:650;color:var(--green)}.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:15px;color:var(--green-700)}
+/* Etusivun askelpolku: nykyinen askel auki vihreällä reunuksella, muut tiiviitä rivejä */
+.path{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pstep{display:flex;flex-direction:column;gap:12px;width:100%;padding:14px 16px;border:0;text-align:left;color:inherit;font:inherit}
+.pstep.cur{box-shadow:inset 0 0 0 2px var(--green),var(--shadow);padding:16px}
+.prow{display:flex;align-items:center;gap:12px;width:100%}
+.pnum{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
+.pnum.ok{background:var(--green);color:#fff}
+.pnum.cur{background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.pnum.todo{background:var(--green-100);color:var(--green-700)}
+.pnum.lock{background:#E4E9E2;color:var(--ink-2)}
+.pt{flex:1;min-width:0;display:flex;flex-direction:column}
+.pt b{font-size:16.5px;line-height:1.25}
+.pm{display:block;font-size:15px;color:var(--ink-2)}
+.ptitle{font-size:18px;line-height:1.25}
+.pbody{display:flex;align-items:center;gap:14px;margin:0;padding-left:40px}
+.pv{display:block;font-size:26px;font-weight:750;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums}
+.pstep .ring{flex:0 0 auto}
+.plink{background:none;border:0;color:var(--green);font-weight:650;font-size:15px;padding:10px;margin:-10px -10px -10px 0;text-decoration:underline;text-underline-offset:3px}
+.pgo{color:var(--green);font-weight:650;font-size:15px;white-space:nowrap}
+.pstep.muted{box-shadow:none;background:rgba(255,255,255,.55)}
+.reset{align-self:center}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:15px;color:var(--green-700)}
 .tip svg{flex:0 0 auto;margin-top:1px}
 .demonote{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--ink-2)}
 
@@ -186,10 +197,6 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .info h3{margin:0 0 4px;font-size:16px;color:#3B320A}
 .info p{margin:0}
 
-.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.kpi{background:#fff;border-radius:var(--r-md);padding:14px;box-shadow:var(--shadow)}
-.kpi b{display:block;font-size:27.5px;letter-spacing:-.02em}
-.kpi span{font-size:14px;color:var(--ink-2)}
 .cmp{display:grid;grid-template-columns:108px 1fr auto;gap:8px 10px;align-items:center;font-size:14.5px}
 .cmp .n{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .b{display:flex;flex-direction:column;gap:3px}
@@ -198,8 +205,6 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .cmp .b i.t{background:var(--green-200)}
 .cmp .v{text-align:right;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--ink-2);margin:10px 0 0}
-.slider label{display:flex;justify-content:space-between;font-size:15.5px;font-weight:600;margin-bottom:8px}
-.slider input{width:100%;accent-color:var(--green)}
 
 .toast{position:fixed;left:50%;top:calc(48px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);white-space:nowrap;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -221,3 +226,8 @@ h1[tabindex="-1"]:focus{outline:none}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
 }
+/* Tulossivun osallistumiskortti: yksi palkki ja selitys */
+.partc .h2{margin:0 0 12px;line-height:1.3}
+.partc .stack{height:14px;border-radius:99px}
+.partc p{margin:10px 0 0;font-size:16px}
+.partc .note{margin-top:6px;font-size:14.5px}

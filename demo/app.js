@@ -89,15 +89,6 @@
   };
 
   // ---------- näkymät ----------
-  const pencil = 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4';
-  function taxCard() {
-    return `<section class="hero">
-        <div class="hrow"><span class="k">Maksoit vuonna ${DEMO.year - 1} ${state.taxOwn ? '' : 'arviolta'}</span>
-          ${state.taxOwn ? '<span class="tag own">Oma summa</span>' : '<span class="tag">Esimerkki</span>'}</div>
-        <div class="v"><span class="amount">${eur(state.tax)}</span>
-          <button class="edit" data-action="edit-tax" aria-label="Muuta verosummaa">${svg(pencil, 'currentColor', 16, 2.2)}Muuta</button></div>
-        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>      </section>`;
-  }
   function taxForm() {
     const picks = [5000, 10000, 15000, 25000];
     return `<form class="hero taxform" data-form="tax" novalidate>
@@ -110,34 +101,60 @@
       </form>`;
   }
 
+  // Etusivu askelpolkuna: 1 verosi, 2 valtio, 3 kunta, 4 kansan budjetti.
+  // Nykyinen askel on auki ja sisältää oman napin; tehdyt ja tulevat askeleet ovat tiiviitä rivejä.
+  const checkPath = 'M5 12.5l4.5 4.5L19 7.5';
+  const pnum = (n, kind) => `<span class="pnum ${kind}" aria-hidden="true">${kind === 'ok' ? svg(checkPath, 'currentColor', 15, 3) : kind === 'lock' ? svg(lockIcon, 'currentColor', 14, 2.2) : n}</span>`;
+  function levelStep(l, n, next) {
+    const u = used(l), ok = state.confirmed[l];
+    const title = l === 'kunta' ? `Kunnan verot · ${DEMO.municipality}` : 'Valtion verot';
+    if (l === next) return `
+      <li class="card pstep cur" aria-current="step">
+        <div class="prow">${pnum(n, 'cur')}<b class="ptitle">${title}</b></div>
+        <div class="pbody">${pointRing(l, 60, true)}<span><span class="pv">${eur(levelTax(l))}</span><span class="pm">${u ? `${num(u)}/10 jaettu` : `1 piste = ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
+        <button class="btn" data-go="jako/${l}">${u ? 'Jatka' : 'Aloita'} ${l === 'kunta' ? 'kunnan' : 'valtion'} ${u ? 'jakoa' : 'jako'}</button>
+      </li>`;
+    const status = ok ? 'vahvistettu' : u ? `${num(u)}/10 jaettu` : 'ei vielä jaettu';
+    return `
+      <li><button class="card pstep" data-go="jako/${l}">
+        <span class="prow">${pnum(n, ok ? 'ok' : 'todo')}<span class="pt"><b>${title}</b><span class="pm">${eur(levelTax(l))} · ${status}</span></span>${pointRing(l, 38, true)}</span>
+      </button></li>`;
+  }
+  function resultStep(next, done) {
+    if (!next) return `
+      <li class="card pstep cur" aria-current="step">
+        <div class="prow">${pnum(4, 'cur')}<b class="ptitle">Kansan budjetti</b></div>
+        <p class="pm pbody">Molemmat jakosi on vahvistettu. Katso, mihin kansa jakoi verot.</p>
+        <button class="btn" data-go="tulokset/valtio">Katso kansan budjetti</button>
+      </li>`;
+    if (done) return `
+      <li><button class="card pstep" data-go="tulokset/${done}">
+        <span class="prow">${pnum(4, 'todo')}<span class="pt"><b>Kansan budjetti</b><span class="pm">${done === 'kunta' ? 'Kunnan' : 'Valtion'} tulokset ovat auki</span></span><span class="pgo">Katso ›</span></span>
+      </button></li>`;
+    return `
+      <li class="card pstep muted">
+        <span class="prow">${pnum(4, 'lock')}<span class="pt"><b>Kansan budjetti</b><span class="pm">Aukeaa, kun olet vahvistanut jakosi</span></span></span>
+      </li>`;
+  }
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
     return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
-      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Jaa 10 pistettä valtion ja kunnan menoihin. Kaikkien jaoista lasketaan kansan budjetti.</p></div>
-      ${ui.editTax ? taxForm() : taxCard()}
-      <div class="votes">${Object.keys(LEVELS).map(l => {
-        // Laatta: rengas kertoo tilan, euromäärä isona, alla rivi ja toimintoteksti. Seuraava askel saa vihreän reunuksen.
-        const u = used(l), ok = state.confirmed[l];
-        const cta = ok ? '✓ Vahvistettu' : u ? 'Jatka jakoa ›' : 'Aloita ›';
-        return `
-        <button class="card vote${l === next ? ' next' : ''}" data-go="jako/${l}">
-          <span class="vtop"><span class="vk">${l === 'kunta' ? `Kunta <span class="mun">${DEMO.municipality}</span>` : LEVELS[l].label}</span>${pointRing(l, 52, true)}</span>
-          <span class="vv">${eur(levelTax(l))}</span>
-          <span class="vp">${u ? `${num(u)}/10 jaettu` : `1 piste = ${eur(freeTax(l) / TOTAL)}`}</span>
-          <span class="vcta">${cta}</span>
-        </button>`;
-      }).join('')}</div>
+      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Jaa 10 pistettä valtion ja kunnan menoihin, tehdään yhdessä kansan budjetti.</p></div>
+      <ol class="path" aria-label="Äänestyksen vaiheet">
+        ${ui.editTax ? `<li>${taxForm()}</li>` : `
+        <li class="card pstep">
+          <span class="prow">${pnum(1, 'ok')}<span class="pt"><b>Verosi</b><span class="pm">${eur(state.tax)} · ${state.taxOwn ? 'oma summa' : 'esimerkki'}</span></span>
+          <button class="plink" data-action="edit-tax" aria-label="Muuta verosummaa">Muuta</button></span>
+        </li>`}
+        ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 2, next)).join('')}
+        ${resultStep(next, done)}
+      </ol>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.</p>
-    </main>
-    <div class="foot">
-      ${next ? `<button class="btn" data-go="jako/${next}">${done ? `Jaa vielä ${next === 'kunta' ? 'kuntaverot' : 'valtionverot'}` : 'Jaa verot'}</button>`
-             : `<button class="btn" data-go="tulokset/valtio">Katso tulokset</button>`}
-      ${next && done ? `<button class="btn ghost" data-go="tulokset/${done}">Katso tulokset</button>` : ''}
-      <button class="link" data-action="reset">Nollaa demo</button>
-    </div>`;
+      <button class="link reset" data-action="reset">Nollaa demo</button>
+    </main>`;
   }
 
   const lockIcon = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
@@ -301,10 +318,12 @@
     const gap = rows.reduce((b, r) => Math.abs(r.pts - r.cur) > Math.abs(b.pts - b.cur) ? r : b, rows[0]);
     const diff = (gap.pts - gap.cur) * 10;
     return `
-      <div class="kpis">
-        <div class="kpi"><b>${Math.round(p * 100)} %</b><span>äänioikeutetuista jakoi pisteensä</span></div>
-        <div class="kpi"><b>${Math.round((1 - p) * 100)} %</b><span>äänestettävistä veroeuroista jaettiin puolueiden kautta</span></div>
-      </div>
+      <section class="card partc">
+        <h2 class="h2">Mitä enemmän äänestäjiä, sitä vähemmän puolueet päättävät</h2>
+        <div class="stack" role="img" aria-label="${pct(p * 100)} jakoi itse, ${pct((1 - p) * 100)} jaettiin puolueiden kautta"><i style="flex:${p};background:var(--green)"></i><i style="flex:${1 - p};background:#9CC596"></i></div>
+        <p><b>${Math.round(p * 100)} %</b> äänioikeutetuista jakoi itse. Muiden <b>${Math.round((1 - p) * 100)} %</b> jaettiin ${L.election} tuloksen mukaan.</p>
+        <p class="note">Siksi jokainen jako painaa: jokainen äänestäjä vähentää puolueiden osuutta.</p>
+      </section>
       <h2 class="h2 sect">Kansan budjetti vs. nykyinen</h2>
       <p class="cats-hint"><span><i class="dot"></i>Kansan budjetti</span><span><i class="gh"></i>Nykyinen budjetti</span></p>
       <section class="cats">
@@ -349,11 +368,6 @@
     return `${bar('Kansan budjetti ' + DEMO.year, '')}
     <main>
       ${seg(lvl, 'tulokset')}
-      <section class="card slider">
-        <label for="part"><span>Kokeile: osallistumisaste</span><output id="partOut">${ui.part} %</output></label>
-        <input id="part" type="range" min="0" max="100" step="1" value="${ui.part}">
-        <p class="note">Mitä harvempi äänestää, sitä enemmän puolueet päättävät.</p>
-      </section>
       <div id="res" style="display:flex;flex-direction:column;gap:12px">${resultsBody(lvl)}</div>
       <p class="note center">Esimerkkidata, ei todellisia lukuja.</p>
     </main>
@@ -483,20 +497,17 @@
       inp.setAttribute('aria-invalid', 'true'); inp.focus(); return;
     }
     state.tax = Math.min(v, 1e7); state.taxOwn = true; ui.editTax = false; save(); render();
+    // Fokus takaisin Muuta-napille, ettei näppäimistön käyttäjä putoa sivun alkuun.
+    document.querySelector('[data-action="edit-tax"]').focus();
     toast('Verosumma päivitetty');
   });
   app.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && ui.editTax) { ui.editTax = false; render(); }
+    if (e.key === 'Escape' && ui.editTax) { ui.editTax = false; render(); document.querySelector('[data-action="edit-tax"]').focus(); }
   });
   app.addEventListener('input', e => {
     if (e.target.id === 'tax') {
       e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 7);
       if (e.target.value) { e.target.removeAttribute('aria-invalid'); document.getElementById('taxErr').textContent = ''; }
-    }
-    if (e.target.id === 'part') {
-      ui.part = +e.target.value;
-      document.getElementById('partOut').textContent = ui.part + ' %';
-      document.getElementById('res').innerHTML = resultsBody(currentLevel());
     }
   });
   window.addEventListener('hashchange', () => { render(); focusHeading(); });
