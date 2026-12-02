@@ -170,14 +170,11 @@
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
-    const doneSteps = 1 + Object.keys(LEVELS).filter(l => state.confirmed[l]).length; // verosi on aina valmis
     // Oletuksena auki on seuraava tehtävä askel; käyttäjä voi avata toisen tai sulkea kaikki (null).
     const openKey = ui.shown = ui.open === undefined ? (next || 'tulos') : ui.open;
     return `${brand('Suora veroäänestys', 'Päätä itse, mihin verosi menevät')}
     <main>
-      <div class="intro"><h1 class="hello" tabindex="-1">Tähän asti budjetti on tehty puolestasi.</h1><p class="sub">Jaa 10 pistettä valtion ja kunnan menoihin, tehdään yhdessä kansan budjetti.</p></div>
-      <div><div class="prog"><span>Sinun äänestyksesi</span><b>${doneSteps}/4 valmis</b></div>
-      <div class="pbar" aria-hidden="true"><i style="width:${doneSteps * 25}%"></i></div></div>
+      <h1 class="visually-hidden" tabindex="-1">Suora veroäänestys</h1>
       <ol class="path card" aria-label="Äänestyksen vaiheet">
         ${stepItem('vero', 1, 'ok', 'Verosi', `${eur(state.tax)} · ${state.taxOwn ? 'syöttämäsi summa' : 'esimerkkisumma'}`, '', taxForm(), { open: openKey === 'vero' })}
         ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 2, next, openKey)).join('')}
@@ -233,9 +230,9 @@
 
   function allocate(lvl) {
     const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = freeTax(lvl) / TOTAL;
-    return `${bar('Mihin verosi menisivät?', '')}
+    // Tasot jaetaan yksi kerrallaan etusivun kautta, joten jakosivulla ei ole valtio/kunta-valitsinta; taso näkyy otsikossa.
+    return `${bar(`Mihin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} verosi menisivät?`, '')}
     <main>
-      ${seg(lvl, 'jako')}
       <section class="card budget">
         ${pointRing(lvl, 96)}
         <div class="left"><b>${r ? `${num(r)} ${pisteWord(r)} jäljellä` : 'Kaikki jaettu!'}</b>

@@ -16,7 +16,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",Oxygen,Ubuntu,Cantarell,"Fira Sans","Helvetica Neue",sans-serif;color:var(--ink);background:#E9EFE7;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,BlinkMacSystemFont,Roboto,"Segoe UI",Oxygen,Ubuntu,Cantarell,"Fira Sans","Helvetica Neue",sans-serif;color:var(--ink);background:#E9EFE7;font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased}
 button{font:inherit;cursor:pointer}
 button:disabled{cursor:default}
 :focus-visible{outline:3px solid var(--green-500);outline-offset:2px}
@@ -37,40 +37,38 @@ body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 .appbar.brandbar .mark{width:56px;height:56px;border-radius:15px;background:#fff;box-shadow:0 2px 10px rgba(20,40,20,.12)}
 .appbar.brandbar .mark svg{border-radius:15px}
 .appbar.brandbar .name{font-size:20px}
-.appbar.brandbar .name small{font-size:14.5px;margin-top:2px}
+.appbar.brandbar .name small{font-size:16px;margin-top:2px}
 .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 0 0 1px var(--green-200)}
 .mark svg{display:block;border-radius:10px}
 .appbar .name{font-weight:700;font-size:17.5px;letter-spacing:-.01em}
-.appbar .name small{display:block;font-weight:500;font-size:14px;color:var(--ink-2);letter-spacing:0}
+.appbar .name small{display:block;font-weight:500;font-size:16px;color:var(--ink-2);letter-spacing:0}
 .back{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:var(--shadow);border:0;flex:0 0 auto}
 .appbar .title{font-weight:650;font-size:18.5px;margin:0}
 
-main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
+main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .foot{position:sticky;bottom:0;padding:12px 16px calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(to top,var(--green-50) 75%,rgba(243,247,241,0));display:flex;flex-direction:column;gap:10px}
 
-.card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+.card{background:var(--card);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow)}
 /* Otsikon koko seuraa sen omaa leveyttä: yhdelle riville tavallisessa puhelimessa, minipuhelimessa (alle 16 px) kahdelle */
-.intro{container-type:inline-size}
-.hello{font-size:clamp(16px,calc((100cqi - 8px) / 18),22px);font-weight:700;line-height:1.15;margin:4px 4px 0;letter-spacing:-.015em}
 /* Mahtuu yhdelle riville: teksti on noin 19,3 × fonttikoko leveä ja sivun reunoille menee noin 72 px. */
 .sub{color:var(--ink-2);font-size:16px;line-height:1.45;margin:8px 4px 0}
 .hero{background:var(--green);color:#fff;border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
-.hero .k{font-size:15px;opacity:.9}
+.hero .k{font-size:16px;opacity:.9}
 .hero > *{position:relative;z-index:1}
 .hero .hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .tag{font-size:13px;font-weight:650;border-radius:999px;padding:3px 10px;background:rgba(255,255,255,.18);color:#fff;white-space:nowrap}
 .tag.own{background:var(--sun);color:var(--sun-ink)}
 .hero .v{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
 .amount{font-size:39px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.edit{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:var(--green);font-weight:650;font-size:15px;padding:9px 14px;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-.hero .hint{margin:10px 0 0;font-size:14px;opacity:.9}
+.edit{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#fff;color:var(--green);font-weight:650;font-size:16px;padding:9px 14px;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.hero .hint{margin:10px 0 0;font-size:16px;opacity:.9}
 /* Verosumman lomake avatun Verosi-askeleen sisällä (vaalea tausta). */
-.taxform{padding-left:40px}
-.taxform .k{display:block;font-size:15px;color:var(--ink-2)}
+.taxform{padding-left:0}
+.taxform .k{display:block;font-size:16px;color:var(--ink-2)}
 .taxform .field{display:flex;align-items:center;gap:8px;background:#fff;border-radius:16px;padding:2px 16px;margin:8px 0 10px;box-shadow:inset 0 0 0 1.5px var(--green-200)}
 .taxform .field:focus-within{box-shadow:inset 0 0 0 2px var(--green),0 0 0 3px var(--green-200)}
-.taxform .hint{margin:10px 0 0;font-size:14px;color:var(--ink-2)}
+.taxform .hint{margin:10px 0 0;font-size:16px;color:var(--ink-2)}
 .taxform input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:32px;font-weight:700;color:var(--ink);padding:8px 0;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .taxform input:focus{outline:none}
 .taxform .field span{font-size:28px;font-weight:700;color:var(--ink-2)}
@@ -78,35 +76,34 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .quick button{border:0;border-radius:999px;background:#fff;color:var(--green);font-weight:600;font-size:14px;padding:7px 12px;box-shadow:inset 0 0 0 1.5px var(--green-200)}
 .actions{display:flex;gap:10px;margin-top:14px}
 .actions .btn{flex:1;padding:12px;font-size:16px}
-.hero .n{font-size:15px;opacity:.9}
+.hero .n{font-size:16px;opacity:.9}
 
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:999px;padding:4px 10px}
 .chip.todo{background:var(--sun);color:var(--sun-ink)}
 .chip.done{background:var(--green-100);color:var(--green)}
 /* Etusivun askelpolku: nykyinen askel auki vihreällä reunuksella, muut tiiviitä rivejä */
-/* Etenemispalkki ja vaiheet yhtenä listakorttina, rivit erotettu viivoilla. */
-.prog{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;font-size:15px;color:var(--ink-2)}
-.prog b{color:var(--green)}
-.pbar{height:8px;background:var(--green-100);border-radius:9px;margin:0 4px 2px;overflow:hidden}
-.pbar i{display:block;height:100%;background:var(--green);border-radius:9px}
+/* Vaiheet yhtenä listakorttina, rivit erotettu viivoilla. */
 .path{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
 .path.card{padding:0}
 .path > li + li{border-top:1px solid var(--line)}
 .pstep{display:flex;flex-direction:column;width:100%}
-.pstep > .prow{padding:14px 16px}
+.pstep > .prow{padding:16px 18px}
 /* Avattu askel näyttää aina samalta: vihreät reunat, sävytetty tausta ja täysvihreä nappi. */
 .pstep{transition:background-color .3s ease,box-shadow .3s ease}
 .pstep.open{background-color:#EDF4EA;box-shadow:inset 4px 0 0 var(--green),inset -4px 0 0 var(--green)}
 .pstep > .phead{transition:padding .3s ease}
-.pstep.open > .prow{padding-top:16px}
+.pstep.open > .prow{padding-top:18px}
 .pt b{transition:font-size .3s ease}
 .pstep.open .pt b{font-size:18px}
 /* Sisällön korkeus animoidaan 0fr → 1fr. Suljettuna visibility:hidden, jotta napit eivät saa kohdistusta. */
 .pdet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
 .pstep.open .pdet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
 .pclip{min-height:0;overflow:hidden}
-.pin{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px;opacity:0;transform:translateY(-6px);transition:opacity .2s ease,transform .3s ease}
+.pin{display:flex;flex-direction:column;gap:14px;padding:2px 18px 20px;opacity:0;transform:translateY(-6px);transition:opacity .2s ease,transform .3s ease}
 .pstep.open .pin{opacity:1;transform:none;transition:opacity .25s ease .08s,transform .3s ease}
+/* Otsikon alla oleva pieni teksti piiloutuu avattuna, koska sama tieto näkyy isompana sisällössä. */
+.phead .pm{max-height:3.2em;overflow:hidden;transition:max-height .3s ease,opacity .2s ease}
+.pstep.open .phead .pm{max-height:0;opacity:0}
 .pside{display:grid;transition:opacity .2s ease}
 .pstep.open .pside{opacity:0}
 /* Avattavan askeleen otsikkorivi ja sisältö */
@@ -114,47 +111,49 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .pstep:not(.open) .phead:hover{background:#FAFCF9}
 .chev{flex:0 0 auto;display:grid;color:var(--ink-2);transition:transform .2s}
 .pstep.open .chev{transform:rotate(180deg)}
-.pnote{margin:0;padding-left:40px;font-size:15px;color:var(--ink-2)}
-@media (prefers-reduced-motion:reduce){.chev,.pstep,.phead,.pt b,.pdet,.pstep.open .pdet,.pin,.pstep.open .pin,.pside{transition:none}}
+.pnote{margin:0;font-size:16px;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.chev,.pstep,.phead,.pt b,.pdet,.pstep.open .pdet,.pin,.pstep.open .pin,.pside,.phead .pm,.pnum{transition:none}}
 .prow{display:flex;align-items:center;gap:12px;width:100%}
 .pnum{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
 .pnum.ok{background:var(--green);color:#fff}
-.pnum.cur{background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
-.pnum.todo{background:var(--green-100);color:var(--green-700)}
+/* Numeron tyyli seuraa avausta: avattu = vihreä kehä, suljettu ja tekemätön = vaalea pallo. Tehty = vihreä ✓. */
+.pnum{transition:background-color .3s ease,box-shadow .3s ease,color .3s ease}
+.pnum.cur,.pnum.todo{background:var(--green-100);color:var(--green-700);box-shadow:none}
+.pstep.open .pnum.cur,.pstep.open .pnum.todo{background:#fff;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
 .plock{flex:0 0 38px;height:38px;display:grid;place-items:center;color:#AEB8AC} /* sama koko kuin pienet pisteympyrät, haalea */
 .pt{flex:1;min-width:0;display:flex;flex-direction:column}
 .pt b{font-size:16.5px;line-height:1.25}
-.pm{display:block;font-size:15px;color:var(--ink-2)}
+.pm{display:block;font-size:16px;color:var(--ink-2)}
 .ptitle{font-size:18px;line-height:1.25}
-.pbody{display:flex;align-items:center;gap:14px;margin:0;padding-left:40px}
+.pbody{display:flex;align-items:center;gap:14px;margin:0}
 .pv{display:block;font-size:26px;font-weight:750;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums}
 .pstep .ring{flex:0 0 auto}
-.pgo{color:var(--green);font-weight:650;font-size:15px;white-space:nowrap}
+.pgo{color:var(--green);font-weight:650;font-size:16px;white-space:nowrap}
 .pstep.muted .pt b{color:var(--ink-2)}
 .homelinks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px}
 /* Tietoa konseptista */
 .faq .h2{margin:0 0 6px;line-height:1.3}
 .faq p{margin:0;font-size:16px;line-height:1.5}
-.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:15px;color:var(--green-700)}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:16px;color:var(--green-700)}
 .tip svg{flex:0 0 auto;margin-top:1px}
-.demonote{margin:-4px 0 0;text-align:center;font-size:14px;color:var(--ink-2)}
+.demonote{margin:-4px 0 0;text-align:center;font-size:16px;color:var(--ink-2)}
 
 .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;border-radius:999px;padding:15px 20px;font-weight:650;font-size:18px;background:var(--green);color:#fff;box-shadow:0 1px 2px rgba(20,30,20,.12),0 4px 12px rgba(20,30,20,.10);text-decoration:none}
 .btn.ghost{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green-200)}
 .btn:disabled{background:var(--green-200);color:var(--green-700);box-shadow:none}
-.link{background:none;border:0;color:var(--green);font-weight:600;font-size:15px;padding:8px;text-decoration:underline;text-underline-offset:3px}
+.link{background:none;border:0;color:var(--green);font-weight:600;font-size:16px;padding:8px;text-decoration:underline;text-underline-offset:3px}
 
 .seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
-.seg button{flex:1;border:0;background:none;font-size:15.5px;font-weight:600;padding:8px 0;border-radius:999px;color:var(--ink-2)}
+.seg button{flex:1;border:0;background:none;font-size:16px;font-weight:600;padding:8px 0;border-radius:999px;color:var(--ink-2)}
 .seg button.on{background:var(--green);color:#fff}
 .budget{display:flex;align-items:center;gap:16px;padding:16px 18px;background:linear-gradient(115deg,#fff 55%,#F4F8EF)}
 .budget .ring{flex:0 0 auto;display:block}
-.budget .left{font-size:15px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px;min-width:0}
+.budget .left{font-size:16px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px;min-width:0}
 .budget .left b{display:block;font-size:20.5px;color:var(--ink);margin-bottom:2px}
 .budget .per strong{color:var(--green);font-weight:700}.locked{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--r-lg);background:repeating-linear-gradient(135deg,#EEF2EC 0 8px,#E7ECE5 8px 16px);box-shadow:inset 0 0 0 1.5px #D3DBD1}
 .locked .ic{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
 .locked .t{flex:1;min-width:0}
-.locked .t>span{display:block;font-size:14px;line-height:1.4;color:var(--ink-2)}
+.locked .t>span{display:block;font-size:16px;line-height:1.4;color:var(--ink-2)}
 .locked .t .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
 .locked .t .hd b{font-size:16px;line-height:1.25;color:var(--ink)}
 .locked .t .amt{font-weight:650;color:var(--ink);margin-bottom:4px}
@@ -169,16 +168,16 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .basenote .ring{flex:0 0 auto}
 .basenote .t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .basenote .t b{font-size:16px}
-.basenote .t span{font-size:14.5px;color:var(--ink-2)}
-.basenote .link{align-self:flex-start;padding:4px 0 0;font-size:14.5px}
-.origin{margin:0 0 12px;font-size:14.5px;color:var(--ink-2)}
+.basenote .t span{font-size:16px;color:var(--ink-2)}
+.basenote .link{align-self:flex-start;padding:4px 0 0;font-size:16px}
+.origin{margin:0 0 12px;font-size:16px;color:var(--ink-2)}
 .cats{background:#fff;border-radius:var(--r-lg);box-shadow:var(--shadow);padding:4px 0}
-.cat{display:flex;align-items:center;gap:12px;padding:9px 14px}
+.cat{display:flex;align-items:center;gap:12px;padding:12px 16px}
 .cat + .cat{border-top:1px solid var(--line)}
 .cat .ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto}
 .cat .t{flex:1;min-width:0}
-.cat .t b{display:block;font-size:15.5px;font-weight:600;line-height:1.25;margin-bottom:2px}
-.cat .t .fig{display:block;font-size:14px;color:var(--ink-2)}
+.cat .t b{display:block;font-size:16px;font-weight:600;line-height:1.25;margin-bottom:2px}
+.cat .t .fig{display:block;font-size:16px;color:var(--ink-2)}
 /* Rivi: kuvake, nimi ja stepperi ylhäällä; sinä vs nyt -palkit koko leveydellä alla */
 .cats .cat{display:grid;grid-template-columns:34px minmax(0,1fr) auto;row-gap:8px}
 /* Haamupisteet: omat pisteet täytettyinä palloina, nykyinen osuus haaleana alueena niiden takana */
@@ -190,7 +189,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .pts i{position:relative;width:13px;height:13px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #879185;display:block;transition:background .15s}
 .pts .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;border:1.5px dashed;opacity:.9}
 .ghostrow .nw{font-size:13px;color:#6F786E;white-space:nowrap}
-.cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:14px;color:var(--ink-2)}
+.cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:16px;color:var(--ink-2)}
 .cats-hint span{display:flex;align-items:center;gap:6px}
 .cats-hint .dot{width:12px;height:12px;border-radius:50%;background:var(--green-500)}
 .cats-hint .gh{width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
@@ -205,7 +204,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 
 /* Valittu puolue näyttää samalta kuin etusivun avattu askel: vihreät reunat ja sävytetty tausta. */
 .matches{padding:0;overflow:hidden}
-.match{display:flex;align-items:center;gap:12px;padding:14px 18px;width:100%;border:0;background:none;text-align:left;color:inherit;transition:background-color .25s ease,box-shadow .25s ease}
+.match{display:flex;align-items:center;gap:12px;padding:16px 20px;width:100%;border:0;background:none;text-align:left;color:inherit;transition:background-color .25s ease,box-shadow .25s ease}
 .match + .match{border-top:1px solid var(--line)}
 .match:not(.sel):hover{background:#FAFCF9}
 .match.sel{background-color:#EDF4EA;box-shadow:inset 4px 0 0 var(--green),inset -4px 0 0 var(--green)}
@@ -213,7 +212,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .match .ring{flex:0 0 auto;display:block}
 .match .t{flex:1}
 .match .t b{font-size:16.5px}
-.match .t small{display:block;font-size:14px;color:var(--ink-2)}
+.match .t small{display:block;font-size:16px;color:var(--ink-2)}
 .bar{height:8px;background:var(--green-50);border-radius:99px;margin-top:6px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--green-500);transition:width .3s}
 .pct{font-weight:700;font-size:17.5px;color:var(--green)}
@@ -221,32 +220,32 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .stack i{display:block;height:100%;transition:flex .3s,opacity .15s}
 .stack:hover i[data-tip]:not(:hover){opacity:.55}
 /* Palkkien työkaluvihje: tumma kupla nuolella, asemoidaan JS:llä osan yläpuolelle. */
-.tipbox{position:fixed;z-index:50;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:14px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 4px 14px rgba(20,30,20,.2)}
+.tipbox{position:fixed;z-index:50;max-width:240px;padding:7px 11px;border-radius:10px;background:var(--ink);color:#fff;font-size:16px;line-height:1.3;font-weight:600;pointer-events:none;box-shadow:0 4px 14px rgba(20,30,20,.2)}
 .tipbox::after{content:"";position:absolute;top:100%;left:var(--ax,50%);margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink)}
 .tipbox[hidden]{display:none}
-.row-l{font-size:14px;color:var(--ink-2);margin:10px 0 5px;display:flex;justify-content:space-between}
-.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:14px;color:var(--ink-2);margin-top:10px}
+.row-l{font-size:16px;color:var(--ink-2);margin:10px 0 5px;display:flex;justify-content:space-between}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:16px;color:var(--ink-2);margin-top:10px}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:9px;height:9px;border-radius:3px;display:block}
 .h2{font-size:17.5px;font-weight:650;margin:0 0 12px}
 
-.sum{display:flex;justify-content:space-between;gap:10px;font-size:15.5px;padding:7px 0}
+.sum{display:flex;justify-content:space-between;gap:10px;font-size:16px;padding:7px 0}
 .sum + .sum{border-top:1px dashed var(--line)}
 .sum span{display:flex;align-items:center;gap:8px}
 .sum i{width:10px;height:10px;border-radius:3px;display:block;flex:0 0 auto}
 .sum b{font-weight:650;white-space:nowrap}
-.info{background:var(--sun);border-radius:var(--r-lg);padding:16px;color:#4A3F0B;font-size:15px}
+.info{background:var(--sun);border-radius:var(--r-lg);padding:16px;color:#4A3F0B;font-size:16px}
 .info h3{margin:0 0 4px;font-size:16px;color:#3B320A}
 .info p{margin:0}
 
-.cmp{display:grid;grid-template-columns:108px 1fr auto;gap:8px 10px;align-items:center;font-size:14.5px}
+.cmp{display:grid;grid-template-columns:108px 1fr auto;gap:8px 10px;align-items:center;font-size:16px}
 .cmp .n{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp .b{display:flex;flex-direction:column;gap:3px}
 .cmp .b i{display:block;height:7px;border-radius:99px;transition:width .3s}
 .cmp .b i.k{background:var(--green-500)}
 .cmp .b i.t{background:var(--green-200)}
 .cmp .v{text-align:right;white-space:nowrap;font-weight:650;font-variant-numeric:tabular-nums}
-.note{font-size:14px;color:var(--ink-2);margin:10px 0 0}
+.note{font-size:16px;color:var(--ink-2);margin:10px 0 0}
 
 .toast{position:fixed;left:50%;top:calc(48px + env(safe-area-inset-top,0px));transform:translate(-50%,-12px);white-space:nowrap;background:var(--ink);color:#fff;padding:12px 18px;border-radius:999px;font-size:16px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:10}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -257,8 +256,8 @@ h1[tabindex="-1"]:focus{outline:none}
 /* Saavutettavuus ja uudet osat */
 .step button::after{content:"";position:absolute;inset:-6px;border-radius:50%} /* 44 px osuma-alue */
 .step button.p.full{background:var(--green-100);color:var(--green)}
-.stepnote{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
-.taxform .err{margin:0 0 8px;font-size:15px;font-weight:600;color:#A8261B}
+.stepnote{display:block;font-size:16px;color:var(--ink-2);margin-top:2px}
+.taxform .err{margin:0 0 8px;font-size:16px;font-weight:600;color:#A8261B}
 .taxform .err:empty{display:none}
 .taxform .err::before{content:"⚠ "}
 .gate{text-align:center;padding:28px 20px}
@@ -272,4 +271,4 @@ h1[tabindex="-1"]:focus{outline:none}
 .partc .h2{margin:0 0 12px;line-height:1.3}
 .partc .stack{height:14px;border-radius:99px}
 .partc p{margin:10px 0 0;font-size:16px}
-.partc .note{margin-top:6px;font-size:14.5px}
+.partc .note{margin-top:6px;font-size:16px}
