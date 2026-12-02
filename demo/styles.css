@@ -82,9 +82,39 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .chip.todo{background:var(--sun);color:var(--sun-ink)}
 .chip.done{background:var(--green-100);color:var(--green)}
 /* Etusivun askelpolku: nykyinen askel auki vihreällä reunuksella, muut tiiviitä rivejä */
-.path{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
-.pstep{display:flex;flex-direction:column;gap:12px;width:100%;padding:14px 16px;border:0;text-align:left;color:inherit;font:inherit}
-.pstep.cur{box-shadow:inset 0 0 0 2px var(--green),var(--shadow);padding:16px}
+/* Etenemispalkki ja vaiheet yhtenä listakorttina, rivit erotettu viivoilla. */
+.prog{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 6px;font-size:15px;color:var(--ink-2)}
+.prog b{color:var(--green)}
+.pbar{height:8px;background:var(--green-100);border-radius:9px;margin:0 4px 2px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--green);border-radius:9px}
+.path{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.path.card{padding:0}
+.path > li + li{border-top:1px solid var(--line)}
+.path > li > .taxform{border-radius:0}
+.pstep{display:flex;flex-direction:column;width:100%}
+.pstep > .prow{padding:14px 16px}
+/* Avattu askel näyttää aina samalta: vihreät reunat, sävytetty tausta ja täysvihreä nappi. */
+.pstep{transition:background-color .3s ease,box-shadow .3s ease}
+.pstep.open{background-color:#EDF4EA;box-shadow:inset 4px 0 0 var(--green),inset -4px 0 0 var(--green)}
+.pstep > .phead{transition:padding .3s ease}
+.pstep.open > .prow{padding-top:16px}
+.pt b{transition:font-size .3s ease}
+.pstep.open .pt b{font-size:18px}
+/* Sisällön korkeus animoidaan 0fr → 1fr. Suljettuna visibility:hidden, jotta napit eivät saa kohdistusta. */
+.pdet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
+.pstep.open .pdet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
+.pclip{min-height:0;overflow:hidden}
+.pin{display:flex;flex-direction:column;gap:12px;padding:0 16px 16px;opacity:0;transform:translateY(-6px);transition:opacity .2s ease,transform .3s ease}
+.pstep.open .pin{opacity:1;transform:none;transition:opacity .25s ease .08s,transform .3s ease}
+.pside{display:grid;transition:opacity .2s ease}
+.pstep.open .pside{opacity:0}
+/* Avattavan askeleen otsikkorivi ja sisältö */
+.phead{border:0;background:none;text-align:left;color:inherit;font:inherit}
+.pstep:not(.open) .phead:hover{background:#FAFCF9}
+.chev{flex:0 0 auto;display:grid;color:var(--ink-2);transition:transform .2s}
+.pstep.open .chev{transform:rotate(180deg)}
+.pnote{margin:0;padding-left:40px;font-size:15px;color:var(--ink-2)}
+@media (prefers-reduced-motion:reduce){.chev,.pstep,.phead,.pt b,.pdet,.pstep.open .pdet,.pin,.pstep.open .pin,.pside{transition:none}}
 .prow{display:flex;align-items:center;gap:12px;width:100%}
 .pnum{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;font-weight:700}
 .pnum.ok{background:var(--green);color:#fff}
@@ -100,7 +130,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .pstep .ring{flex:0 0 auto}
 .plink{background:none;border:0;color:var(--green);font-weight:650;font-size:15px;padding:10px;margin:-10px -10px -10px 0;text-decoration:underline;text-underline-offset:3px}
 .pgo{color:var(--green);font-weight:650;font-size:15px;white-space:nowrap}
-.pstep.muted{box-shadow:none;background:rgba(255,255,255,.55)}
+.pstep.muted .pt b{color:var(--ink-2)}
 .homelinks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px}
 /* Tietoa konseptista */
 .faq .h2{margin:0 0 6px;line-height:1.3}
