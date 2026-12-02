@@ -39,7 +39,6 @@
   const shareIcon = 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4';
   const svg = (d, stroke, size = 18, sw = 2) =>
     `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const chevron = svg('M9 5l7 7-7 7', '#006600', 14, 2.5);
   const backBtn = to => `<button class="back" data-go="${to}" aria-label="Takaisin">${svg('M15 5l-7 7 7 7', '#2B2F2B', 14, 2.5)}</button>`;
   // Logo "Kymmenen siivua – sinun valintasi": kymmenen pistettä kehänä, keltaiset ovat sinun pisteesi.
   const logo = size => {
@@ -49,7 +48,8 @@
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#F3F7F1"/>${segs}<circle cx="32" cy="32" r="5" fill="#006600"/></svg>`;
   };
   // Pisteympyrä: kymmenen siivua kuten logossa, jaetut pisteet kategorioiden väreissä.
-  const pointRing = (lvl, size) => {
+  // mini: etusivun laatan pieni rengas. Siivut samat, keskellä vain jaettujen pisteiden määrä tai vahvistuksen rasti.
+  const pointRing = (lvl, size, mini) => {
     const a = state.alloc[lvl], cats = LEVELS[lvl].cats, r = left(lvl);
     // Jokainen siivu on kaksi puolikasta, koska pisteitä jaetaan puolen pisteen tarkkuudella.
     const fills = cats.flatMap((c, i) => Array(Math.round(a[i] / STEP)).fill(PALETTE[c.c].bar));
@@ -61,9 +61,16 @@
       const s = i * 36 + 3, e = s + 30, c1 = fills[2 * i] || '#E4E9E2', c2 = fills[2 * i + 1] || '#E4E9E2';
       return c1 === c2 ? arc(s, e, c1) : arc(s, s + 15.4, c1) + arc(s + 15, e, c2);
     }).join('');
+    const check = `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (mini) {
+      const u = used(lvl);
+      const c = state.confirmed[lvl] ? check
+        : `<text x="50" y="61" text-anchor="middle" font-size="${Number.isInteger(u) ? 32 : 25}" font-weight="700" fill="${u ? '#1F2A1F' : '#8A938A'}">${num(u)}</text>`;
+      return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${c}</svg>`;
+    }
     const center = r
       ? `<text x="50" y="52" text-anchor="middle" font-size="${Number.isInteger(r) ? 26 : 21}" font-weight="700" fill="#1F2A1F">${num(r)}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="#5E665E">jäljellä</text>`
-      : `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+      : check;
     return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
   };
   const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(56)}</div><div class="name">${title}<small>${small}</small></div></header>`;
@@ -80,9 +87,6 @@
     const ls = LEVELS[lvl].locked.share, lockFlex = ls / (1 - ls) * TOTAL;
     return `<div class="stack"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" title="Pakolliset menot (lukittu)"></i>` : ''}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
   };
-  const statusChip = lvl => state.confirmed[lvl]
-    ? '<span class="chip done">✓ Vahvistettu</span>'
-    : used(lvl) ? `<span class="chip todo">${num(used(lvl))} / 10 jaettu</span>` : '<span class="chip todo">Ei vielä jaettu</span>';
 
   // ---------- näkymät ----------
   const pencil = 'M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4';
@@ -113,12 +117,18 @@
     <main>
       <div><h1 class="hello" tabindex="-1">Hei!</h1><p class="sub">Sinulla on sanottavaa vuoden ${DEMO.year} veroista.</p></div>
       ${ui.editTax ? taxForm() : taxCard()}
-      ${Object.keys(LEVELS).map(l => `
-      <button class="card vote" data-go="jako/${l}">
-        <span class="ic">${svg(LEVELS[l].icon, '#006600', 22)}</span>
-        <span><span class="vh">${l === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : LEVELS[l].title}</span><span class="vp">${eur(levelTax(l))} · 1 piste = ${eur(freeTax(l) / TOTAL)}</span>${statusChip(l)}</span>
-        <span class="go">${chevron}</span>
-      </button>`).join('')}
+      <div class="votes">${Object.keys(LEVELS).map(l => {
+        // Laatta: rengas kertoo tilan, euromäärä isona, alla rivi ja toimintoteksti. Seuraava askel saa vihreän reunuksen.
+        const u = used(l), ok = state.confirmed[l];
+        const cta = ok ? '✓ Vahvistettu' : u ? 'Jatka jakoa ›' : 'Aloita ›';
+        return `
+        <button class="card vote${l === next ? ' next' : ''}" data-go="jako/${l}">
+          <span class="vtop"><span class="vk">${l === 'kunta' ? `Kunta <span class="mun">${DEMO.municipality}</span>` : LEVELS[l].label}</span>${pointRing(l, 52, true)}</span>
+          <span class="vv">${eur(levelTax(l))}</span>
+          <span class="vp">${u ? `${num(u)}/10 jaettu` : `1 piste = ${eur(freeTax(l) / TOTAL)}`}</span>
+          <span class="vcta">${cta}</span>
+        </button>`;
+      }).join('')}</div>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
     </main>
     <div class="foot">

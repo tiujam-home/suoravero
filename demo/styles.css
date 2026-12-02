@@ -79,12 +79,17 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;border-radius:999px;padding:4px 10px}
 .chip.todo{background:var(--sun);color:var(--sun-ink)}
 .chip.done{background:var(--green-100);color:var(--green)}
-.vote{display:flex;align-items:center;gap:14px;width:100%;border:0;text-align:left;color:inherit}
-.vote .ic{width:44px;height:44px;border-radius:14px;background:var(--green-100);display:grid;place-items:center;flex:0 0 auto}
-.vote .vh{display:block;font-weight:650;font-size:18px}
-.vote .vp{display:block;margin:2px 0 6px;font-size:15px;color:var(--ink-2)}
-.vote .go{margin-left:auto;width:32px;height:32px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;flex:0 0 auto}
-.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:15px;color:var(--green-700)}
+/* Valtio ja kunta rinnakkaisina laattoina; rengas sama kuin jakonäkymässä ja logossa */
+.votes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vote{display:flex;flex-direction:column;align-items:stretch;gap:4px;width:100%;border:0;text-align:left;color:inherit;padding:14px}
+.vote.next{box-shadow:inset 0 0 0 2px var(--green),var(--shadow)}
+.vote .vtop{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin-bottom:4px}
+.vote .vk{font-size:16px;font-weight:650;line-height:1.25;padding-top:2px;min-width:0}
+.vote .mun{display:block;font-weight:400;color:var(--ink-2);font-size:15px}
+.vote .ring{flex:0 0 auto}
+.vote .vv{font-size:24px;font-weight:750;letter-spacing:-.01em;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vote .vp{font-size:15px;color:var(--ink-2)}
+.vote .vcta{margin-top:6px;font-size:16px;font-weight:650;color:var(--green)}.tip{display:flex;gap:10px;align-items:flex-start;background:var(--green-100);border-radius:var(--r-md);padding:12px 14px;font-size:15px;color:var(--green-700)}
 .tip svg{flex:0 0 auto;margin-top:1px}
 
 .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;border-radius:999px;padding:15px 20px;font-weight:650;font-size:18px;background:var(--green);color:#fff;box-shadow:0 1px 2px rgba(20,30,20,.12),0 4px 12px rgba(20,30,20,.10);text-decoration:none}
