@@ -109,7 +109,7 @@
     const rest = TOTAL - sum(arr);
     // Lukittu osuus suhteessa 10 pisteeseen: share / (1 - share) * 10.
     const ls = LEVELS[lvl].locked.share, lockFlex = ls / (1 - ls) * TOTAL;
-    return `<div class="stack"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" title="${cats[i].name}: ${v}"></i>` : '').join('')}${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" title="Pakolliset menot (lukittu)"></i>` : ''}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
+    return `<div class="stack"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}${h ? ` style="height:${h}px"` : ''}>${arr.map((v, i) => { const r = Math.round(v * 10) / 10; return v ? `<i style="flex:${v};background:${PALETTE[cats[i].c].bar}" data-tip="${cats[i].name}: ${num(r)} ${pisteWord(r)}"></i>` : ''; }).join('')}${withLocked ? `<i style="flex:${lockFlex};background:#B9C2B7" data-tip="Pakolliset menot (lukittu)"></i>` : ''}${rest > 0 ? `<i style="flex:${rest};background:#E4E9E2"></i>` : ''}</div>`;
   };
 
   // ---------- näkymät ----------
@@ -589,7 +589,29 @@
       if (e.target.value) { e.target.removeAttribute('aria-invalid'); document.getElementById('taxErr').textContent = ''; }
     }
   });
-  window.addEventListener('hashchange', () => { ui.open = undefined; render(); focusHeading(); });
+  // Työkaluvihjeet palkkien osille ([data-tip]): hiirellä hover, kosketuksella napautus.
+  const tipBox = document.createElement('div');
+  tipBox.className = 'tipbox'; tipBox.setAttribute('role', 'tooltip'); tipBox.hidden = true;
+  document.body.appendChild(tipBox);
+  let tipFor = null;
+  const showTip = el => {
+    tipFor = el; tipBox.textContent = el.dataset.tip; tipBox.hidden = false;
+    const r = el.getBoundingClientRect(), w = tipBox.offsetWidth, h = tipBox.offsetHeight;
+    const cx = r.left + r.width / 2, x = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+    tipBox.style.left = x + 'px'; tipBox.style.top = (r.top - h - 10) + 'px';
+    tipBox.style.setProperty('--ax', (cx - x) + 'px');
+  };
+  const hideTip = () => { tipFor = null; tipBox.hidden = true; };
+  document.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const el = e.target.closest('[data-tip]'); if (el) showTip(el); });
+  document.addEventListener('pointerout', e => { if (e.pointerType === 'mouse' && e.target.closest('[data-tip]')) hideTip(); });
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') return;
+    const el = e.target.closest('[data-tip]');
+    if (el && el !== tipFor) showTip(el); else hideTip();
+  });
+  window.addEventListener('scroll', hideTip, { passive: true });
+
+  window.addEventListener('hashchange', () => { ui.open = undefined; hideTip(); render(); focusHeading(); });
   render();
   trackOnce('kaynti');
 })();
