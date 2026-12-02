@@ -221,15 +221,22 @@
         ${resultStep(next, done)}
       </ol>
       ${facts()}
+      ${demoBox()}
+    </main>`;
+  }
+  // Konseptidemo-huomioboksi jokaisen näkymän alaosassa: huomautus, Tietoa konseptista ja nollaus.
+  // Tietoa-sivulla ei linkitetä sivuun itseensä.
+  function demoBox() {
+    const onAbout = location.hash.replace(/^#/, '') === 'tietoa';
+    return `
       <div class="demobox">
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
       ${ui.confirmReset ? `
       <div class="resetask" role="group" aria-labelledby="resetQ">
         <p id="resetQ">Nollataanko demo? Verosummasi ja molemmat jakosi poistetaan.</p>
         <div class="actions"><button class="btn ghost" data-action="reset-cancel">Peruuta</button><button class="btn danger" data-action="reset-yes">Nollaa</button></div>
-      </div>` : `<div class="homelinks"><button class="link" data-go="tietoa">Tietoa konseptista</button><button class="link subtle" data-action="reset">Nollaa demo</button></div>`}
-      </div>
-    </main>`;
+      </div>` : `<div class="homelinks">${onAbout ? '' : '<button class="link" data-go="tietoa">Tietoa konseptista</button>'}<button class="link subtle" data-action="reset">Nollaa demo</button></div>`}
+      </div>`;
   }
 
   const lockIcon = 'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3';
@@ -306,6 +313,7 @@
       </section>
       ${lockedCard(lvl)}
       ${state.confirmed[lvl] ? tip('M4 12.5l5 5L20 6.5', 'Tämä jako on vahvistettu. Jos muutat sitä, vahvista uudelleen.') : ''}
+      ${demoBox()}
     </main>
     <div class="foot">
       ${r ? `<button class="btn" disabled>Jaa vielä ${num(r)} ${pisteWord(r)}</button>`
@@ -340,6 +348,7 @@
         <div class="legend">${shown.map(({ c }) => `<span><i style="background:${PALETTE[c.c].bar}"></i>${c.name.split(/,| ja /)[0]}</span>`).join('')}${left(lvl) ? '<span><i style="background:#E4E9E2"></i>Jakamatta</span>' : ''}</div>
       </section>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Vertailu on tietoa, ei suositus. Sinun jakosi on yhtä arvokas, vaikka se ei muistuttaisi yhtäkään puoluetta.' : 'Jaa ensin pisteesi, niin näet, kuka on lähimpänä sinua.')}
+      ${demoBox()}
     </main>
     <div class="foot">
       ${left(lvl) ? `<button class="btn" data-go="jako/${lvl}">Palaa jakamaan</button>`
@@ -367,6 +376,7 @@
         <p>Silloin verosi jaetaan puolueiden kesken ${L.election} tuloksen mukaan, ja kukin puolue käyttää osuutensa oman ohjelmansa painotuksilla.</p>
       </section>
       ${tip('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3', 'Jakosi on salainen. Tuloksissa näkyvät vain koosteet.')}
+      ${demoBox()}
     </main>
     <div class="foot">
       ${state.confirmed[lvl]
@@ -434,6 +444,7 @@
         <h2 class="h2">Tulokset avautuvat, kun olet vahvistanut jakosi</h2>
         <p>Näin muiden valinnat eivät ohjaa omaasi. ${lvl === 'kunta' ? 'Kunnan' : 'Valtion'} verojen jakosi: ${num(used(lvl))} / 10 pistettä.</p>
       </section>
+      ${demoBox()}
     </main>
     <div class="foot">
       <button class="btn" data-go="jako/${lvl}">${used(lvl) ? 'Jatka jakoa' : 'Jaa verot'}</button>
@@ -445,6 +456,7 @@
       ${seg(lvl, 'tulokset')}
       <div id="res" style="display:flex;flex-direction:column;gap:12px">${resultsBody(lvl)}</div>
       <p class="note center">Esimerkkidata, ei todellisia lukuja.</p>
+      ${demoBox()}
     </main>
     <div class="foot">
       <button class="btn" data-action="share" data-level="${lvl}">${svg(shareIcon, 'currentColor', 20)}Jaa oma jakosi</button>
@@ -477,6 +489,7 @@
     <main>
       <p class="sub" style="margin-top:0">Vastauksia kysymyksiin, joita Kansan budjetti herättää.</p>
       ${FAQ.map(([q, a]) => `<section class="card faq"><h2 class="h2">${q}</h2><p>${a}</p></section>`).join('')}
+      ${demoBox()}
     </main>
     <div class="foot"><button class="btn" data-go="">Takaisin etusivulle</button></div>`;
   }
@@ -592,8 +605,11 @@
       case 'reset-cancel':
         ui.confirmReset = false; render(); app.querySelector('[data-action="reset"]').focus(); break;
       case 'reset-yes':
-        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.open = undefined; ui.confirmReset = false; save(); render();
-        focusHeading(); toast('Demo nollattu'); track('nollaus'); break;
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.open = undefined; ui.confirmReset = false; save();
+        toast('Demo nollattu'); track('nollaus');
+        // Nollauksen jälkeen palataan aina etusivulle (alinäkymissä jaot olisivat nyt tyhjiä).
+        if (location.hash.replace(/^#/, '')) { go(''); break; }
+        render(); focusHeading(); break;
       case 'toggle': {
         const k = el.dataset.step;
         setOpen(ui.shown === k ? null : k);
