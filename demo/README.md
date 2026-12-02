@@ -1,4 +1,4 @@
-# Suora veroäänestys – klikattava demo
+# Kansan budjetti – klikattava demo
 
 Konseptidemo, ei Verohallinnon palvelu. Kaikki luvut ja puolueet ovat keksittyjä.
 

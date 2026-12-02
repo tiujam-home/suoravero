@@ -17,7 +17,7 @@ $fi = fn($n) => number_format((int)$n, 0, ',', "\u{00A0}");
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Tilastot – Suora veroäänestys</title>
+<title>Tilastot – Kansan budjetti</title>
 <style>
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#F3F7F1;color:#2B2F2B;margin:0;padding:24px 16px;font-size:16px;line-height:1.45}
   main{max-width:760px;margin:0 auto}
@@ -38,7 +38,7 @@ $fi = fn($n) => number_format((int)$n, 0, ',', "\u{00A0}");
 </head>
 <body>
 <main>
-  <h1>Suora veroäänestys – tilastot</h1>
+  <h1>Kansan budjetti – tilastot</h1>
   <p class="s">Nimettömät tapahtumamäärät. Ei evästeitä eikä henkilötietoja.</p>
 <?php
     $y = $data['yhteensa'];

@@ -9,7 +9,7 @@ require('./versioi')();
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
 const body = read('index.html').match(/<body>([\s\S]*?)<script/)[1].trim();
 
-const out = `<title>Suora veroäänestys</title>
+const out = `<title>Kansan budjetti</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#006600">
 <style>

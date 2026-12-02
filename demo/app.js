@@ -1,4 +1,4 @@
-/* Suora veroäänestys – klikattava demo. Ei riippuvuuksia, tila tallennetaan selaimeen. */
+/* Kansan budjetti – klikattava demo. Ei riippuvuuksia, tila tallennetaan selaimeen. */
 (function () {
   'use strict';
 
@@ -176,13 +176,13 @@
   }
   function resultStep(next, done) {
     // Kaikki tehty: kansan budjetin lisäksi kehotetaan jakamaan demo, koska palvelu kasvaa jakamalla.
-    if (!next) return curStep(3, 'Kansan budjetti', `
+    if (!next) return curStep(3, 'Tulokset', `
           <p class="pnote">Molemmat jakosi on vahvistettu. Katso, mihin kansa jakoi verot ja miten oma jakosi vertautuu siihen.</p>
-          <button class="btn" data-go="tulokset/valtio">Katso kansan budjetti</button>
+          <button class="btn" data-go="tulokset/valtio">Katso tulokset</button>
           <p class="pnote">Mitä useampi jakaa veronsa, sitä paremmin kansan tahto näkyy.</p>
           <button class="btn ghost" data-action="share-demo">${svg(shareIcon, 'currentColor', 18)}Jaa demo eteenpäin</button>`);
-    if (done) return stepRow(3, 'todo', 'Kansan budjetti', `${done === 'kunta' ? 'Kunnan' : 'Valtion'} tulokset ovat auki`, '', `tulokset/${done}`);
-    return stepRow(3, 'todo', 'Kansan budjetti', 'Näet, mihin kansa jakoi verot. Aukeaa, kun olet vahvistanut jakosi.', `<span class="plock" aria-hidden="true">${svg(lockIcon, 'currentColor', 30, 1.7)}</span>`, null, true);
+    if (done) return stepRow(3, 'todo', 'Tulokset', `${done === 'kunta' ? 'Kunnan' : 'Valtion'} tulokset ovat auki`, '', `tulokset/${done}`);
+    return stepRow(3, 'todo', 'Tulokset', 'Näet, mihin kansa jakoi verot. Aukeaa, kun olet vahvistanut jakosi.', `<span class="plock" aria-hidden="true">${svg(lockIcon, 'currentColor', 30, 1.7)}</span>`, null, true);
   }
   // Etusivun lyhyet tiedot: määräaika, osallistuminen ja yksityisyys.
   const facts = () => `<ul class="facts">
@@ -198,10 +198,11 @@
     const taxOpen = ui.shown = ui.open === 'vero' ? 'vero' : null;
     // Ensikävijälle näkyvä otsikko ja johdanto; palaavalle kävijälle otsikko vain ruudunlukijalle.
     // Ensikävijällä otsikko kertoo viestin, joten bannerin alaotsikko jätetään pois (ei kahta kilpailevaa otsikkoa).
-    return `${brand('Suora veroäänestys', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
+    return `${brand('Kansan budjetti', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
     <main>
-      ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jaa 10 pistettä valtion ja 10 kunnan<br> menoihin</h1><p class="lead">Kaikkien jaoista syntyy kansan budjetti.</p></div>`
-        : `<h1 class="visually-hidden" tabindex="-1">Suora veroäänestys</h1>`}
+      ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jaa 10 pistettä valtion ja 10 kunnan<br> menoihin</h1><p class="lead">Kaikkien jaoista syntyy kansan budjetti.</p>
+        <p class="official">Kansan budjetti on julkinen sähköinen asiointipalvelu, jonka kautta äänioikeutettu kansalainen voi osallistua maksamiensa verojen käyttökohteiden päättämiseen. Antamasi äänet vaikuttavat suoraan siihen, miten valtion ja kuntasi verovarat kohdennetaan talousarviossa. Äänestys toteutetaan vaalisalaisuutta noudattaen, eikä yksittäistä jakoa voida yhdistää äänestäjään.</p></div>`
+        : `<h1 class="visually-hidden" tabindex="-1">Kansan budjetti</h1>`}
       ${taxBar(taxOpen === 'vero')}
       <ol class="path card" aria-label="Äänestyksen vaiheet">
         ${Object.keys(LEVELS).map((l, i) => levelStep(l, i + 1, next)).join('')}
@@ -460,7 +461,7 @@
   function about() {
     return `${bar('Tietoa konseptista', '')}
     <main>
-      <p class="sub" style="margin-top:0">Vastauksia kysymyksiin, joita suora veroäänestys herättää.</p>
+      <p class="sub" style="margin-top:0">Vastauksia kysymyksiin, joita Kansan budjetti herättää.</p>
       ${FAQ.map(([q, a]) => `<section class="card faq"><h2 class="h2">${q}</h2><p>${a}</p></section>`).join('')}
     </main>
     <div class="foot"><button class="btn" data-go="">Takaisin etusivulle</button></div>`;
@@ -517,13 +518,13 @@
     const a = state.alloc[lvl], cats = LEVELS[lvl].cats;
     const top = cats.map((c, i) => ({ n: c.name, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v).slice(0, 4)
       .map(x => `${x.n} ${pct(x.v * 10)}`).join(', ');
-    return shareText(`Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${top}. Mihin sinun verosi menisivät? Kokeile Suora veroäänestys -demoa:`);
+    return shareText(`Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${top}. Mihin sinun verosi menisivät? Kokeile Kansan budjetti -demoa:`);
   }
-  const shareDemo = () => shareText('Jaoin veroni Suora veroäänestys -demossa. Mihin sinun verosi menisivät? Kokeile:');
+  const shareDemo = () => shareText('Jaoin veroni Kansan budjetti -demossa. Mihin sinun verosi menisivät? Kokeile:');
   async function shareText(text) {
     const url = location.href.split('#')[0];
     try {
-      if (navigator.share) { await navigator.share({ title: 'Suora veroäänestys', text, url }); return; }
+      if (navigator.share) { await navigator.share({ title: 'Kansan budjetti', text, url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
     try { await navigator.clipboard.writeText(`${text} ${url}`); toast('Teksti kopioitu leikepöydälle'); sr('Jakoteksti kopioitu leikepöydälle.'); }
     catch (e) { toast('Jakaminen ei onnistu tässä selaimessa'); }
