@@ -90,9 +90,10 @@ const LEVELS = {
 };
 
 const PARTIES = {
-  A: { name: 'Puolue A', color: '#3F8A3A', tagline: 'Terveys ja koulutus edellä' },
-  B: { name: 'Puolue B', color: '#4C79B5', tagline: 'Turvaa ja huolenpitoa' },
-  C: { name: 'Puolue C', color: '#B5714C', tagline: 'Investoinnit ja ympäristö' },
+  // Värit tummennettu niin, että valkoinen kirjain erottuu (kontrasti vähintään 4,5:1).
+  A: { name: 'Puolue A', color: '#2F7A2B', tagline: 'Terveys ja koulutus edellä' },
+  B: { name: 'Puolue B', color: '#3A65A0', tagline: 'Turvaa ja huolenpitoa' },
+  C: { name: 'Puolue C', color: '#985634', tagline: 'Investoinnit ja ympäristö' },
 };
 
 const DEMO = {

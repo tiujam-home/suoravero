@@ -136,7 +136,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .note.sect{margin:0 6px}
 .ghostrow{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pts{position:relative;display:flex;gap:4px;padding:3px;flex:0 0 auto}
-.pts i{position:relative;width:13px;height:13px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #CBD4C9;display:block;transition:background .15s}
+.pts i{position:relative;width:13px;height:13px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #879185;display:block;transition:background .15s}
 .pts .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;border:1.5px dashed;opacity:.9}
 .ghostrow .nw{font-size:13px;color:#6F786E;white-space:nowrap}
 .cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:14px;color:var(--ink-2)}
@@ -145,7 +145,7 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .cats-hint .gh{width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
 .cat.zero .t b{color:var(--ink-2);font-weight:500}
 .step{display:flex;align-items:center;gap:6px}
-.step button{width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
+.step button{position:relative;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
 .step button svg{display:block}
 .step button.p{background:var(--green);color:#fff}
 .step button:disabled{opacity:.35}
@@ -199,3 +199,18 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 .center{text-align:center}
 .visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 h1[tabindex="-1"]:focus{outline:none}
+
+/* Saavutettavuus ja uudet osat */
+.step button::after{content:"";position:absolute;inset:-6px;border-radius:50%} /* 44 px osuma-alue */
+.step button.p.full{background:var(--green-100);color:var(--green)}
+.stepnote{display:block;font-size:14px;color:var(--ink-2);margin-top:2px}
+.taxform .err{margin:0 0 8px;font-size:15px;font-weight:600;color:#fff}
+.taxform .err:empty{display:none}
+.taxform .err::before{content:"⚠ "}
+.gate{text-align:center;padding:28px 20px}
+.gate .ic{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--green-50);display:grid;place-items:center;color:var(--green)}
+.gate .h2{margin:0 0 8px;font-size:20px;line-height:1.25}
+.gate p{margin:0;color:var(--ink-2)}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}

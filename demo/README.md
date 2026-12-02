@@ -31,7 +31,10 @@ Avaa sitten http://localhost:5173 (mieluiten puhelinkokoisessa ikkunassa).
 Demo painottaa käyttäjän omaa pohdintaa puoluevalinnan sijaan. Puolueen jaon näkeminen ennen omaa jakoa ankkuroisi valintaa, joten:
 
 - Jakonäkymässä ei ole oikotietä puolueen jakoon. Tyhjässä näkymässä kehotetaan miettimään itse ja kerrotaan, että puolueisiin voi verrata oman jaon jälkeen.
-- Puoluevertailu avautuu vasta, kun pisteet on jaettu. Sen pääpainike on "Jatka omalla jaolla", ja puolueen jakoon vaihtaminen on toissijainen linkki. Vertailu esitetään tietona, ei suosituksena.
+- Puoluevertailu on vapaaehtoinen: kun pisteet on jaettu, pääpainike vie suoraan vahvistukseen ja vertailu on toissijainen linkki. Vertailussa pääpainike on "Jatka omalla jaolla", ja puolueen jakoon vaihtaminen on toissijainen linkki. Vertailu esitetään tietona, ei suosituksena.
+- Tulokset avautuvat vasta, kun oma jako on vahvistettu, jotta muiden valinnat eivät ohjaa omaa.
+- Pisteitä siirretään puolikkaina (½ pistettä = 5 %), jotta pieniäkin osuuksia voi antaa. Kun kaikki on jaettu, +-painike neuvoo vähentämään ensin toisesta kohteesta.
+- Oman jaon voi jakaa tulossivulta (jakovalikko tai leikepöytä).
 - Jos käyttäjä vaihtaa puolueen jakoon, näkyvissä on "Pohjana Puolue X:n jako", tieto muokkauksesta ja mahdollisuus tyhjentää ja aloittaa alusta.
 - Vahvistusnäkymä kertoo, onko jako oma vai puolueen pohjalta (sellaisenaan tai muokattuna).
 
