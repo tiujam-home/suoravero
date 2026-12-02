@@ -147,6 +147,14 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .lead{margin:0;font-size:min(22.84px,5.71cqi);white-space:nowrap;line-height:1.5;color:var(--ink-2)}
 /* Virallisen palvelun johdanto: asiallinen, hieman muodollinen sävy, ohut vihreä reunaviiva. */
 .official{margin:8px 0 0;padding:2px 0 2px 14px;border-left:3px solid var(--green-200);font-size:16px;line-height:1.55;color:var(--ink-2)}
+.official p{margin:0}
+/* "Lue lisää" tekstin sisällä: ei omaa täytettä, jotta se jatkaa lausetta. */
+.official .link.more{display:inline;padding:0;font:inherit;font-weight:600;cursor:pointer}
+.moredet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
+.official.open .moredet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
+.morein{display:flex;flex-direction:column;gap:10px;padding-top:10px;opacity:0;transition:opacity .2s ease}
+.official.open .morein{opacity:1;transition:opacity .25s ease .08s}
+@media (prefers-reduced-motion:reduce){.moredet,.official.open .moredet,.morein,.official.open .morein{transition:none}}
 /* Iso euromäärä selitteineen; jaettavat pisteet lihavoituna */
 .pk{display:block;font-size:16px;color:var(--ink-2)}
 .pbody .pm b{color:var(--ink);font-weight:700}
@@ -172,6 +180,11 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .tip svg{flex:0 0 auto;margin-top:1px}
 /* Alaosan teksti ja linkit vasemmalle kuten tiedot niiden yläpuolella. */
 .demonote{margin:-4px 0 0;padding:0 4px;text-align:left;font-size:16px;color:var(--ink-2)}
+/* Demohuomautus ja linkit vaaleassa vihreässä huomioboksissa. */
+.demobox{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:var(--r-md);background:#E3F0DF;box-shadow:inset 0 0 0 1px #C9E0C3}
+.demobox .demonote{margin:0;padding:0;color:#2F4A2C;text-align:center}
+.demobox .homelinks{padding:0;justify-content:center}
+.demobox .resetask{text-align:center}
 
 .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;border:0;border-radius:999px;padding:15px 20px;font-weight:650;font-size:18px;background:var(--green);color:#fff;box-shadow:0 1px 2px rgba(20,30,20,.12),0 4px 12px rgba(20,30,20,.10);text-decoration:none}
 .btn.ghost{background:#fff;color:var(--green);box-shadow:inset 0 0 0 1.5px var(--green-200)}

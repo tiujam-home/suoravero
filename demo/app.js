@@ -190,6 +190,18 @@
         <li>${svg('M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a2.5 2.5 0 1 0 0-5', 'currentColor', 18)}<span>${DEMO.participation} % äänioikeutetuista on jo jakanut veronsa.</span></li>
         <li>${svg('M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6z', 'currentColor', 18)}<span>Jakosi on nimetön. Demossa se pysyy vain tässä selaimessa.</span></li>
       </ul>`;
+  // Virallinen esittely: ensimmäinen lause näkyy aina, loput aukeavat "Lue lisää" -linkistä animoiden
+  // (sama 0fr → 1fr -mekaniikka kuin askeleissa; sisältö on aina DOMissa).
+  const aboutText = () => `
+        <div class="official${ui.more ? ' open' : ''}">
+          <p>Kansan budjetti on julkinen sähköinen asiointipalvelu, jonka kautta äänioikeutettu kansalainen voi osallistua maksamiensa verojen käyttökohteiden päättämiseen. <button class="link more" data-action="more" aria-expanded="${!!ui.more}" aria-controls="aboutMore">${ui.more ? 'Näytä vähemmän' : 'Lue lisää'}</button></p>
+          <div class="moredet" id="aboutMore"><div class="pclip"><div class="morein">
+            <p>Palvelussa jaat 10 pistettä valtion menoihin ja 10 pistettä kotikuntasi menoihin. Pisteet kohdistuvat siihen osaan veroistasi, jota ei ole sidottu pakollisiin menoihin, kuten velkojen korkoihin, EU-jäsenmaksuun ja muihin lakisääteisiin tai sopimuksiin perustuviin velvoitteisiin.</p>
+            <p>Kaikkien äänestäjien jaoista muodostetaan kansan budjetti. Antamasi äänet vaikuttavat suoraan siihen, miten valtion ja kuntasi verovarat kohdennetaan talousarviossa. Jokaisen äänestäjän jaolla on sama paino maksettujen verojen määrästä riippumatta.</p>
+            <p>Voit verrata jakoasi eduskuntapuolueiden julkaisemiin jakoihin tai käyttää puolueen jakoa oman jakosi pohjana. Jakoa voi muuttaa äänestyksen päättymiseen saakka (${DEMO.closes}).</p>
+            <p>Äänestys toteutetaan vaalisalaisuutta noudattaen, eikä yksittäistä jakoa voida yhdistää äänestäjään.</p>
+          </div></div></div>
+        </div>`;
   function home() {
     const next = Object.keys(LEVELS).find(l => !state.confirmed[l]);
     const done = Object.keys(LEVELS).find(l => state.confirmed[l]);
@@ -201,7 +213,7 @@
     return `${brand('Kansan budjetti', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
     <main>
       ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jaa 10 pistettä valtion ja 10 kunnan<br> menoihin</h1><p class="lead">Kaikkien jaoista syntyy kansan budjetti.</p>
-        <p class="official">Kansan budjetti on julkinen sähköinen asiointipalvelu, jonka kautta äänioikeutettu kansalainen voi osallistua maksamiensa verojen käyttökohteiden päättämiseen. Antamasi äänet vaikuttavat suoraan siihen, miten valtion ja kuntasi verovarat kohdennetaan talousarviossa. Äänestys toteutetaan vaalisalaisuutta noudattaen, eikä yksittäistä jakoa voida yhdistää äänestäjään.</p></div>`
+        ${aboutText()}</div>`
         : `<h1 class="visually-hidden" tabindex="-1">Kansan budjetti</h1>`}
       ${taxBar(taxOpen === 'vero')}
       <ol class="path card" aria-label="Äänestyksen vaiheet">
@@ -209,12 +221,14 @@
         ${resultStep(next, done)}
       </ol>
       ${facts()}
+      <div class="demobox">
       <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
       ${ui.confirmReset ? `
       <div class="resetask" role="group" aria-labelledby="resetQ">
         <p id="resetQ">Nollataanko demo? Verosummasi ja molemmat jakosi poistetaan.</p>
         <div class="actions"><button class="btn ghost" data-action="reset-cancel">Peruuta</button><button class="btn danger" data-action="reset-yes">Nollaa</button></div>
       </div>` : `<div class="homelinks"><button class="link" data-go="tietoa">Tietoa konseptista</button><button class="link subtle" data-action="reset">Nollaa demo</button></div>`}
+      </div>
     </main>`;
   }
 
@@ -586,6 +600,13 @@
         break;
       }
       case 'cancel-tax': cancelTax(); break;
+      // Esittelyn avaus ilman uudelleenpiirtoa, jotta siirtymä näkyy.
+      case 'more':
+        ui.more = !ui.more;
+        el.closest('.official').classList.toggle('open', ui.more);
+        el.setAttribute('aria-expanded', ui.more);
+        el.textContent = ui.more ? 'Näytä vähemmän' : 'Lue lisää';
+        break;
       case 'tax-pick': {
         const inp = document.getElementById('tax'); inp.value = el.dataset.v; inp.focus(); break;
       }
