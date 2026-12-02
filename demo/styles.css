@@ -50,7 +50,8 @@ main{flex:1;padding:4px 16px 16px;display:flex;flex-direction:column;gap:12px}
 
 .card{background:var(--card);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
 .hello{font-size:30px;font-weight:700;margin:4px 4px 0;letter-spacing:-.01em}
-.sub{color:var(--ink-2);font-size:19px;line-height:1.35;margin:2px 4px 0}
+/* Mahtuu yhdelle riville: teksti on noin 19,3 × fonttikoko leveä ja sivun reunoille menee noin 72 px. */
+.sub{color:var(--ink-2);font-size:clamp(14px,calc((100vw - 72px) / 20),19px);line-height:1.35;margin:2px 4px 0}
 .hero{background:var(--green);color:#fff;border-radius:var(--r-lg);padding:20px;position:relative;overflow:hidden}
 .hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
 .hero .k{font-size:15px;opacity:.9}
