@@ -77,9 +77,7 @@
           ${state.taxOwn ? '<span class="tag own">Oma summa</span>' : '<span class="tag">Esimerkki</span>'}</div>
         <div class="v"><span class="amount">${eur(state.tax)}</span>
           <button class="edit" data-action="edit-tax" aria-label="Muuta verosummaa">${svg(pencil, 'currentColor', 16, 2.2)}Muuta</button></div>
-        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>
-        ${state.taxOwn ? '' : '<p class="hint">Vaihda tilalle oma verosummasi, niin näet omat euromääräsi.</p>'}
-      </section>`;
+        <div class="n">veroja · valtio ${eur(levelTax('valtio'))} · kunta ${eur(levelTax('kunta'))}</div>      </section>`;
   }
   function taxForm() {
     const picks = [5000, 10000, 15000, 25000];
