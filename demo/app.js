@@ -6,6 +6,21 @@
   const TOTAL = 10;
   // Yksi painallus = puoli pistettä (5 %), jotta pieniäkin osuuksia voi ilmaista.
   const STEP = 0.5;
+
+  // Nimetön käyttölaskuri (laskuri.php). Käytössä vain titiu.comissa, jossa on PHP:
+  // GitHub Pagesissa, Claudessa ja paikallisesti ei lähetetä mitään. Ei evästeitä eikä tunnisteita.
+  const COUNTER = /(^|\.)titiu\.com$/.test(location.hostname) ? 'laskuri.php' : null;
+  function track(e) {
+    if (!COUNTER) return;
+    const body = new URLSearchParams({ e });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(COUNTER, body)) return; } catch (_) { /* varareitti alla */ }
+    fetch(COUNTER, { method: 'POST', body, keepalive: true }).catch(() => {});
+  }
+  // Kerran selainistunnossa (sessionStorage tyhjenee, kun välilehti suljetaan).
+  function trackOnce(e) {
+    try { const k = 'sv-laskettu-' + e; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1'); } catch (_) { /* lasketaan silti */ }
+    track(e);
+  }
   const app = document.getElementById('app');
 
   // ---------- tila ----------
@@ -152,7 +167,7 @@
         ${resultStep(next, done)}
       </ol>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', `Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.`)}
-      <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.</p>
+      <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
       <button class="link reset" data-action="reset">Nollaa demo</button>
     </main>`;
   }
@@ -384,6 +399,8 @@
     const [view, lvl] = location.hash.replace(/^#/, '').split('-');
     const fn = routes[view];
     app.innerHTML = fn && LEVELS[lvl] ? fn(lvl) : home();
+    if (view === 'vertailu' && LEVELS[lvl]) trackOnce('vertailu');
+    if (view === 'tulokset' && state.confirmed[lvl]) trackOnce('tulokset');
   }
   function go(path) {
     const target = path ? '#' + path.replace('/', '-') : '';
@@ -444,6 +461,7 @@
       const i = +el.dataset.inc;
       // Täynnä: kerrotaan miten pistettä siirretään sen sijaan, että nappi olisi vain pois käytöstä.
       if (left(lvl) < STEP) { const m = 'Kaikki pisteet on jaettu. Vähennä ensin toisesta kohteesta, niin voit siirtää pisteen tänne.'; toast('Vähennä ensin toisesta kohteesta'); sr(m); return; }
+      if (!used(lvl)) trackOnce('aloitettu_' + lvl);
       state.alloc[lvl][i] += STEP; state.confirmed[lvl] = false; save(); render();
       keepFocus('inc', 'dec', i); announce(lvl, i);
       if (!left(lvl)) toast('Kaikki 10 pistettä jaettu');
@@ -459,22 +477,22 @@
       case 'adopt':
         state.alloc[lvl] = LEVELS[lvl].parties[el.dataset.party].profile.slice();
         state.base[lvl] = el.dataset.party;
-        state.confirmed[lvl] = false; save();
+        state.confirmed[lvl] = false; save(); track('puolueen_pohja');
         toast(PARTIES[el.dataset.party].name + ':n jako pohjana – muokkaa vapaasti');
         go('jako/' + lvl); break;
       case 'confirm': {
         const l = el.dataset.level;
-        state.confirmed[l] = true; save();
+        state.confirmed[l] = true; save(); trackOnce('vahvistettu_' + l);
         const other = Object.keys(LEVELS).find(k => !state.confirmed[k]);
         toast('Ääni vahvistettu – kiitos!');
         go(other ? '' : 'tulokset/' + l); break;
       }
-      case 'share': shareMine(el.dataset.level); break;
+      case 'share': track('jaa'); shareMine(el.dataset.level); break;
       case 'clear-base':
         state.alloc[lvl] = Array(10).fill(0); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
         focusHeading(); toast('Jako tyhjennetty'); break;
       case 'reset':
-        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.editTax = false; save(); render(); toast('Demo nollattu'); break;
+        state = blank(); ui.cmp = {}; ui.part = DEMO.participation; ui.editTax = false; save(); render(); toast('Demo nollattu'); track('nollaus'); break;
       case 'edit-tax': {
         ui.editTax = true; render();
         const inp = document.getElementById('tax'); inp.focus(); inp.select(); break;
@@ -496,7 +514,7 @@
       document.getElementById('taxErr').textContent = 'Syötä summa euroina, esimerkiksi 8400.';
       inp.setAttribute('aria-invalid', 'true'); inp.focus(); return;
     }
-    state.tax = Math.min(v, 1e7); state.taxOwn = true; ui.editTax = false; save(); render();
+    state.tax = Math.min(v, 1e7); state.taxOwn = true; ui.editTax = false; save(); render(); track('verosumma');
     // Fokus takaisin Muuta-napille, ettei näppäimistön käyttäjä putoa sivun alkuun.
     document.querySelector('[data-action="edit-tax"]').focus();
     toast('Verosumma päivitetty');
@@ -512,4 +530,5 @@
   });
   window.addEventListener('hashchange', () => { render(); focusHeading(); });
   render();
+  trackOnce('kaynti');
 })();

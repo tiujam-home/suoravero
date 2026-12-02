@@ -4,6 +4,8 @@ const fs = require('fs');
 const path = require('path');
 
 const dir = __dirname;
+// Päivitetään samalla index.html:n versiotunnisteet (selainvälimuisti, ks. versioi.js).
+require('./versioi')();
 const read = f => fs.readFileSync(path.join(dir, f), 'utf8');
 const body = read('index.html').match(/<body>([\s\S]*?)<script/)[1].trim();
 

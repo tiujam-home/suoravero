@@ -2,5 +2,8 @@
 .claude/settings.local.json
 .impeccable/hook.cache.json
 
+# Laskurin kertyneet luvut ovat vain palvelimella
+demo/laskuri-luvut.php
+
 # Koottu julkaisutiedosto (node demo/build-artifact.js)
 demo/dist/
