@@ -587,13 +587,15 @@
     ['Kuka on tämän taustalla?',
       `Yksi työtön UI/UX- ja palvelusuunnittelija, jolla oli yllättävän paljon aikaa miettiä, mihin hänen veroeuronsa oikein menevät. Kun vastausta ei löytynyt, hän teki asiasta käyttöliittymän, koska niin suunnittelijat käsittelevät tunteitaan.</p>
       <p>Kansan budjetti on harrastusprojekti eikä virallinen palvelu, mutta suunnittelutyö on aivan oikeaa: käyttäjäpolku, saavutettavuus, testaus ja lukematon määrä kierroksia oman etusivun kritisointia.</p>
-      <p>Jos tiimisi tarvitsee ihmisen, joka tekee monimutkaisista asioista helppokäyttöisiä (ja tuntee nyt valtion menot paremmin kuin moni kansanedustaja), portfolio löytyy osoitteesta <a href="https://titiu.com/" target="_blank" rel="noopener">titiu.com</a>. Palkkatoiveen voi jakaa kymmeneen pisteeseen.`],
+      <p>Jos tiimisi tarvitsee ihmisen, joka tekee monimutkaisista asioista helppokäyttöisiä (ja tuntee nyt valtion menot paremmin kuin moni kansanedustaja), portfolio löytyy osoitteesta <a href="https://titiu.com/" target="_blank" rel="noopener">titiu.com</a>. Palkkatoiveen voi jakaa kymmeneen pisteeseen.`,
+      // Tekijän logo (titiu.com/img/tiu-logo.svg) upotettuna, linkkinä portfolioon.
+      `<a class="faqlogo" href="https://titiu.com/" target="_blank" rel="noopener" aria-label="Titiu Rajanto, portfolio titiu.com"><svg viewBox="0 0 80 80" width="56" height="56" aria-hidden="true"><path fill="#833D87" d="M14.8 28.68C6.3 28.2 2.4 31.37.757 33.4.393 35.58.2 37.79.21 40c0 3.587.476 7.064 1.365 10.372C3.907 45.395 14.8 28.68 14.8 28.68zm51.22 34.054c-3.84 0-5.82-4.414-6.053-10.237-6.654 10.18-11.38 11.623-13.505 11.806-14.43 1.243-5.813-29.74 3.574-29.74 2.1 0 2.162 2.208.25 4.916-5.042 7.132-2.1 11.28.257 11.722 7.17 1.186 6.354-12.526 13.7-17.84 2.685-1.938 4.53 1.8 4.362 1.382 2.96 5.9-4.318 17.298.644 17.56 3.136.06 8.446-4.662 10.315-6.424A39.96 39.96 0 0 0 80 40.003C80 17.967 62.14.104 40.104.104c-14.4 0-27.032 7.64-34.044 19.087 1.18-.75 2.83-1.665 4.235-1.95 4.197-.945 10.158.135 12.226.614 7.14 1.695 14.33-.92 20.98-2.25 5.206-1.288.862 8.153-1.634 10.17-7.103 4.835-12.35 3.463-19.72 3.214-9.505 12.503-10.506 19.896-7.44 22.726 7.622 6.04 17.132-3.14 19.478-4.572 3.115-1.73 3.245 1.4 1.185 5.017C28.626 63.78 14.437 64.9 8.92 64.89c7.3 9.147 18.56 15 31.182 15 16.92 0 31.382-10.537 37.18-25.408-2.88 3.646-7.468 8.246-11.273 8.246l.012.005zm-12.583-39c1.517.208.855 1.703 1.744 2.317.875.605 2.055-.477 3.152 1.025 1.63 2.392-1.3 4.288-3.678 4.65-2.735.55-3.2-.385-3.832-3.732-.336-2.206.24-4.585 2.614-4.26z"/></svg></a>`],
   ];
   function about() {
     return `${bar('Tietoa konseptista', '')}
     <main>
       <p class="sub" style="margin-top:0">Vastauksia kysymyksiin, joita Kansan budjetti herättää.</p>
-      ${FAQ.map(([q, a]) => `<section class="card faq"><h2 class="h2">${q}</h2><p>${a}</p></section>`).join('')}
+      ${FAQ.map(([q, a, logo]) => `<section class="card faq">${logo ? `<div class="faqhd"><h2 class="h2">${q}</h2>${logo}</div>` : `<h2 class="h2">${q}</h2>`}<p>${a}</p></section>`).join('')}
       ${demoBox()}
     </main>
     <div class="foot"><button class="btn" data-go="">Takaisin etusivulle</button></div>`;
