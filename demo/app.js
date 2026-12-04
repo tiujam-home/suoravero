@@ -251,11 +251,10 @@
   };
 
   // Haamupisteet: 10 pistepalloa, nykyinen osuus näkyy niiden takana haaleana alueena.
-  const DOT_PITCH = 17; // pallo 13 px + väli 4 px (sama kuin .pts-tyyleissä)
   const ptsTxt = n => n.toLocaleString('fi-FI') + ' p';
   // Yhteinen pallorivi jako- ja tulosnäkymälle. fill voi olla murtoluku (tuloksissa), viimeinen pallo täyttyy osittain.
   const dots = (fill, ghost, pal) => `<span class="pts" aria-hidden="true">
-      <span class="ghost" style="width:${3 + ghost * DOT_PITCH - 2.5}px;background:${pal.bg};border-color:${pal.bar}"></span>
+      <span class="ghost" style="width:calc(${ghost} * (var(--d) + 3px) + 1.5px);background:${pal.bg};border-color:${pal.bar}"></span>
       ${Array.from({ length: TOTAL }, (_, k) => {
         const f = Math.max(0, Math.min(1, fill - k));
         if (f >= 0.999) return `<i style="background:${pal.bar};box-shadow:none"></i>`;
@@ -281,12 +280,8 @@
       </section>`;
   };
 
-  // Info-kuvake sidotaan nimen viimeiseen sanaan, jotta se ei rivity yksinään.
-  const nameWithIcon = name => {
-    const k = name.lastIndexOf(' ');
-    const icon = `<span class="cin" aria-hidden="true">${svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5', 'currentColor', 16, 2)}</span>`;
-    return `${name.slice(0, k + 1)}<span class="lastw">${name.slice(k + 1)}${icon}</span>`;
-  };
+  // Nuoli rivin oikeassa yläkulmassa avaa sektorin lisätiedot (kääntyy alas, kun auki).
+  const infoIcon = svg('M9 6l6 6-6 6', 'currentColor', 20, 2.2);
   // Sektorin lisätiedot: kuvaus, osuus nykyisestä budjetista ja budjetin jakautuminen sektorin sisällä.
   // Paneeli on aina DOMissa ja avautuu animoiden (0fr → 1fr), jotta avaus ei hyppää.
   function catInfo(lvl, i, per) {
@@ -322,8 +317,9 @@
       <section class="cats${ui.showCur ? '' : ' nocur'}">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
-          <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-          <span class="t"><button class="catname" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}"><b>${nameWithIcon(c.name)}</b><span class="visually-hidden">: lisätietoja sektorista</span></button><span class="fig">${eur(a[i] * per)}</span></span>
+          <span class="ic" style="--pc:${PALETTE[c.c].bar}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
+          <span class="t"><b>${c.name}</b><span class="fig">${eur(a[i] * per)}<span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span></span>
+          <button class="cinfo" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}" aria-label="Lisätietoja: ${c.name}">${infoIcon}</button>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä puoli pistettä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
             <output>${num(a[i])}</output>
@@ -331,7 +327,6 @@
           </span>
           <span class="ghostrow" role="img" aria-label="${c.name}: sinä ${ptsTxt(a[i])}${ui.showCur ? `, nykyinen budjetti ${ptsTxt(L.current[i])}` : ''}">
             ${dots(a[i], L.current[i], PALETTE[c.c])}
-            <span class="nw">nyt ${ptsTxt(L.current[i])}</span>
           </span>
           ${catInfo(lvl, i, per)}
         </div>`).join('')}
@@ -439,7 +434,7 @@
       <section class="cats">
         ${rows.map(r => `
         <div class="cat res">
-          <span class="ic" style="background:${PALETTE[r.c.c].bg}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
+          <span class="ic" style="--pc:${PALETTE[r.c.c].bar}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
           <span class="t"><b>${r.c.name}</b></span>
           <span class="rv">${pct(r.pts * 10)}</span>
           <span class="ghostrow" role="img" aria-label="${r.c.name}: kansan budjetti ${pct(r.pts * 10)}, nykyinen budjetti ${pct(r.cur * 10)}">
@@ -649,7 +644,7 @@
       case 'cat-info': {
         const i = +el.dataset.i;
         ui.info = ui.info === i ? undefined : i;
-        app.querySelectorAll('.catname').forEach(b => {
+        app.querySelectorAll('.cinfo').forEach(b => {
           const o = +b.dataset.i === ui.info;
           b.setAttribute('aria-expanded', o);
           document.getElementById('ci-' + b.dataset.i).classList.toggle('open', o);
