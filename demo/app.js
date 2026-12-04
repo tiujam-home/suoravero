@@ -281,6 +281,28 @@
       </section>`;
   };
 
+  // Info-kuvake sidotaan nimen viimeiseen sanaan, jotta se ei rivity yksinään.
+  const nameWithIcon = name => {
+    const k = name.lastIndexOf(' ');
+    const icon = `<span class="cin" aria-hidden="true">${svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 7.5v.5', 'currentColor', 16, 2)}</span>`;
+    return `${name.slice(0, k + 1)}<span class="lastw">${name.slice(k + 1)}${icon}</span>`;
+  };
+  // Sektorin lisätiedot: kuvaus, osuus nykyisestä budjetista ja budjetin jakautuminen sektorin sisällä.
+  // Paneeli on aina DOMissa ja avautuu animoiden (0fr → 1fr), jotta avaus ei hyppää.
+  function catInfo(lvl, i, per) {
+    const L = LEVELS[lvl], c = L.cats[i], inf = INFO[lvl][c.id], pal = PALETTE[c.c], cur = L.current[i];
+    // Sävyt kategorian väristä: osat erottuvat toisistaan mutta kuuluvat samaan sektoriin.
+    const shade = k => `color-mix(in srgb, ${pal.bar} ${100 - k * 18}%, #fff)`;
+    return `
+          <div class="catinfo${ui.info === i ? ' open' : ''}" id="ci-${i}"><div class="pclip"><div class="ciin">
+            <p>${inf.d}</p>
+            <p class="cinow">Nykyisessä budjetissa <b>${ptsTxt(cur)}</b> eli ${pct(cur * 10)} jaettavasta. Sinun veroistasi se olisi noin <b>${eur(cur * per)}</b>.</p>
+            <p class="cihd">Miten sektorin budjetti jakautuu</p>
+            <div class="cibar" aria-hidden="true">${inf.parts.map(([, v], k) => `<i style="flex:${v};background:${shade(k)}"></i>`).join('')}</div>
+            <ul class="ciparts">${inf.parts.map(([n, v], k) => `<li><i style="background:${shade(k)}"></i><span>${n}</span><b>${v} %</b></li>`).join('')}</ul>
+            <p class="cinote">Suuntaa-antava esimerkkijako.</p>
+          </div></div></div>`;
+  }
   function allocate(lvl) {
     const L = LEVELS[lvl], a = state.alloc[lvl], r = left(lvl), per = freeTax(lvl) / TOTAL;
     // Tasot jaetaan yksi kerrallaan etusivun kautta, joten jakosivulla ei ole valtio/kunta-valitsinta; taso näkyy otsikossa.
@@ -301,7 +323,7 @@
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
           <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-          <span class="t"><b>${c.name}</b><span class="fig">${eur(a[i] * per)}</span></span>
+          <span class="t"><button class="catname" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}"><b>${nameWithIcon(c.name)}</b><span class="visually-hidden">: lisätietoja sektorista</span></button><span class="fig">${eur(a[i] * per)}</span></span>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä puoli pistettä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
             <output>${num(a[i])}</output>
@@ -311,6 +333,7 @@
             ${dots(a[i], L.current[i], PALETTE[c.c])}
             <span class="nw">nyt ${ptsTxt(L.current[i])}</span>
           </span>
+          ${catInfo(lvl, i, per)}
         </div>`).join('')}
       </section>
       ${lockedCard(lvl)}
@@ -622,6 +645,17 @@
         break;
       }
       case 'cancel-tax': cancelTax(); break;
+      // Sektorin lisätiedot: yksi auki kerrallaan, vaihdetaan luokat ilman uudelleenpiirtoa, jotta animaatio näkyy.
+      case 'cat-info': {
+        const i = +el.dataset.i;
+        ui.info = ui.info === i ? undefined : i;
+        app.querySelectorAll('.catname').forEach(b => {
+          const o = +b.dataset.i === ui.info;
+          b.setAttribute('aria-expanded', o);
+          document.getElementById('ci-' + b.dataset.i).classList.toggle('open', o);
+        });
+        break;
+      }
       // Nykyisen budjetin näyttö jakosivulla: vaihdetaan luokka ilman uudelleenpiirtoa, jotta häivytys näkyy.
       case 'toggle-cur':
         ui.showCur = !ui.showCur;
@@ -707,7 +741,7 @@
   });
   window.addEventListener('scroll', hideTip, { passive: true });
 
-  window.addEventListener('hashchange', () => { ui.open = undefined; ui.confirmReset = false; hideTip(); render(); focusHeading(); });
+  window.addEventListener('hashchange', () => { ui.open = undefined; ui.info = undefined; ui.confirmReset = false; hideTip(); render(); focusHeading(); });
   render();
   trackOnce('kaynti');
 })();

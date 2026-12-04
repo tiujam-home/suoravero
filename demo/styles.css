@@ -261,6 +261,31 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .cats.nocur .pts .ghost,.cats.nocur .ghostrow .nw{opacity:0}
 @media (prefers-reduced-motion:reduce){.switch .track,.switch .knob,.pts .ghost,.ghostrow .nw{transition:none}}
 .cat.zero .t b{color:var(--ink-2);font-weight:500}
+/* Sektorin nimi on painike, joka avaa lisätiedot rivin alle. */
+.catname{display:inline;padding:2px 0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.catname b{margin-bottom:0}
+.cat .t .catname b{display:inline;margin-bottom:0}
+.catname .cin{display:inline-block;margin-left:6px;vertical-align:-2px;color:var(--green-500)}
+.catname .lastw{white-space:nowrap}
+.cat .t .fig{margin-top:2px}
+.catname:hover b{text-decoration:underline;text-underline-offset:3px}
+.catname:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:6px}
+.catname[aria-expanded="true"] .cin{color:var(--green)}
+.catinfo{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s ease,visibility 0s linear .3s}
+.catinfo.open{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s ease,visibility 0s}
+.ciin{display:flex;flex-direction:column;gap:8px;margin-top:4px;padding:14px 16px;border-radius:var(--r-md);background:var(--green-50);font-size:16px;line-height:1.5;color:var(--ink-2);opacity:0;transition:opacity .2s ease}
+.catinfo.open .ciin{opacity:1;transition:opacity .25s ease .08s}
+.ciin p{margin:0}
+.ciin b{color:var(--ink)}
+.ciin .cihd{margin-top:4px;font-weight:650;color:var(--ink)}
+.cibar{display:flex;gap:2px;height:12px;border-radius:99px;overflow:hidden}
+.ciparts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.ciparts li{display:flex;align-items:center;gap:8px}
+.ciparts i{flex:0 0 12px;height:12px;border-radius:4px}
+.ciparts span{flex:1}
+.ciparts b{font-variant-numeric:tabular-nums}
+.ciin .cinote{font-size:13px}
+@media (prefers-reduced-motion:reduce){.catinfo,.catinfo.open,.ciin,.catinfo.open .ciin,.catname .cin{transition:none}}
 .step{display:flex;align-items:center;gap:6px}
 .step button{position:relative;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
 .step button svg{display:block}

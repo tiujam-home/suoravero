@@ -89,6 +89,55 @@ const LEVELS = {
   },
 };
 
+// Sektorien lisätiedot jakosivulle: mitä sektori kattaa ja miten sen budjetti suunnilleen jakautuu sisällä.
+// Osuudet (%) ovat yksinkertaistettuja, suuntaa-antavia esimerkkejä, eivät virallisia talousarviolukuja.
+const INFO = {
+  valtio: {
+    terveys: { d: 'Hyvinvointialueiden rahoitus, jolla järjestetään terveys- ja sosiaalipalvelut ja pelastustoimi, sekä Kelan sairausvakuutus ja lääkekorvaukset.',
+      parts: [['Hyvinvointialueiden rahoitus', 80], ['Lääke- ja sairauskulukorvaukset', 12], ['Terveyden edistäminen ja tutkimus', 8]] },
+    sosiaali: { d: 'Kelan ja valtion maksamat tulonsiirrot: eläkkeet, työttömyysturva, perhe-etuudet ja asumisen tuet.',
+      parts: [['Kansan- ja takuueläkkeet', 35], ['Työttömyysturva', 22], ['Lapsiperheiden tuet', 18], ['Asumistuki', 15], ['Toimeentulotuki ja muut', 10]] },
+    koulutus: { d: 'Koulutuksen valtionosuudet varhaiskasvatuksesta korkeakouluihin, opintotuki sekä tutkimuksen ja innovaatioiden rahoitus.',
+      parts: [['Yliopistot ja ammattikorkeakoulut', 35], ['Tutkimus ja innovaatiot', 20], ['Perusopetus ja lukiot', 18], ['Ammatillinen koulutus', 15], ['Opintotuki', 12]] },
+    infra: { d: 'Maanteiden, rautateiden ja vesiväylien ylläpito ja rakentaminen, joukkoliikenteen tuki sekä tietoliikenneyhteydet.',
+      parts: [['Väylien kunnossapito', 40], ['Uudet väylähankkeet', 30], ['Joukkoliikenteen tuki', 15], ['Tietoliikenne ja digitalisaatio', 15]] },
+    turva: { d: 'Maanpuolustus ja sisäinen turvallisuus: puolustusvoimat, poliisi, rajavartiolaitos, oikeuslaitos ja hätäkeskukset.',
+      parts: [['Puolustusvoimat', 60], ['Poliisi', 17], ['Oikeuslaitos ja vankeinhoito', 10], ['Rajavartiolaitos', 8], ['Hätäkeskukset ja muu', 5]] },
+    tyo: { d: 'Työllisyyspalvelut, yritysten ja viennin tuki, maa- ja metsätalous sekä kohtuuhintaisen asumisen rahoitus.',
+      parts: [['Työllisyyspalvelut', 35], ['Maa- ja metsätalous', 25], ['Yritys- ja vientituet', 25], ['Asuntotuotanto', 15]] },
+    ymparisto: { d: 'Luonnonsuojelu, ilmastotoimet ja energiamurroksen tuki, vesistöjen ja Itämeren suojelu sekä ympäristövalvonta.',
+      parts: [['Ilmasto ja energiamurros', 40], ['Luonnonsuojelu', 30], ['Vesistöt ja Itämeri', 15], ['Ympäristövalvonta', 15]] },
+    kulttuuri: { d: 'Taiteen ja kulttuurilaitosten, urheilun ja liikunnan sekä nuorisotyön valtionrahoitus.',
+      parts: [['Taide ja kulttuurilaitokset', 45], ['Liikunta ja urheilu', 25], ['Museot ja kulttuuriperintö', 15], ['Nuorisotyö', 15]] },
+    jarjestot: { d: 'Avustukset järjestöille, jotka tekevät sosiaali- ja terveystyötä, kansalaistoimintaa ja vapaaehtoistyötä.',
+      parts: [['Sote-järjestöjen avustukset', 60], ['Kansalaisjärjestöjen avustukset', 25], ['Vapaaehtoistoiminta', 15]] },
+    kv: { d: 'Kehitysyhteistyö, ulkoasiainhallinto ja edustustot ulkomailla sekä osallistuminen kansainväliseen kriisinhallintaan.',
+      parts: [['Kehitysyhteistyö', 55], ['Ulkoasiainhallinto ja edustustot', 30], ['Kriisinhallinta', 15]] },
+  },
+  kunta: {
+    paivakodit: { d: 'Varhaiskasvatus ja esiopetus kunnan omissa ja ostetuissa päiväkodeissa sekä perhepäivähoidossa.',
+      parts: [['Henkilöstö', 70], ['Tilat', 15], ['Ruoka ja tarvikkeet', 10], ['Muut kulut', 5]] },
+    koulut: { d: 'Perusopetus ja lukiot: opetus, kouluruoka, koulukuljetukset, oppimateriaalit ja koulurakennukset.',
+      parts: [['Opettajat ja henkilöstö', 65], ['Tilat', 17], ['Kouluruoka', 8], ['Oppimateriaalit', 5], ['Koulukuljetukset', 5]] },
+    kirjastot: { d: 'Pää- ja lähikirjastot, kirjastoautot, kokoelmat sekä kirjastojen tapahtumat ja palvelut.',
+      parts: [['Henkilöstö', 55], ['Tilat', 25], ['Kokoelmat', 15], ['Tapahtumat', 5]] },
+    kadut: { d: 'Katujen rakentaminen ja kunnossapito, talvihoito, katuvalaistus sekä puistojen hoito.',
+      parts: [['Kunnossapito ja talvihoito', 45], ['Uudet kadut', 30], ['Puistot', 20], ['Katuvalaistus', 5]] },
+    liikunta: { d: 'Uimahallit, jäähallit, kentät ja ulkoilureitit sekä liikuntaseurojen avustukset.',
+      parts: [['Uimahallit', 35], ['Kentät ja jäähallit', 30], ['Seurojen avustukset', 20], ['Ulkoilureitit', 15]] },
+    kulttuuri: { d: 'Teatterit, orkesterit ja museot, kaupungin tapahtumat sekä kulttuuritoimijoiden avustukset.',
+      parts: [['Teatterit ja orkesterit', 45], ['Museot', 20], ['Avustukset', 20], ['Tapahtumat', 15]] },
+    joukkoliikenne: { d: 'Kunnan osuus bussi- ja raitioliikenteen kustannuksista, joista osa katetaan lipputuloilla.',
+      parts: [['Bussiliikenne', 50], ['Raitiotie', 35], ['Lippujen alennukset', 15]] },
+    ymparisto: { d: 'Viheralueet ja luontokohteet, ympäristönsuojelu ja kunnan ilmastotyö.',
+      parts: [['Viheralueet', 45], ['Ympäristönsuojelu', 25], ['Ilmastotyö', 20], ['Luontokohteet', 10]] },
+    nuoriso: { d: 'Nuorisotalot, etsivä nuorisotyö, harrastusmahdollisuudet ja nuorten kesätyöt.',
+      parts: [['Nuorisotalot', 40], ['Harrastukset ja kesätyöt', 25], ['Etsivä nuorisotyö', 25], ['Avustukset', 10]] },
+    jarjestot: { d: 'Avustukset paikallisille yhdistyksille ja seuroille, jotka tekevät työtä kuntalaisten hyväksi.',
+      parts: [['Sosiaali- ja terveysyhdistykset', 40], ['Kulttuuri- ja liikuntaseurat', 35], ['Asukasyhdistykset', 25]] },
+  },
+};
+
 const PARTIES = {
   // Värit tummennettu niin, että valkoinen kirjain erottuu (kontrasti vähintään 4,5:1).
   A: { name: 'Puolue A', color: '#2F7A2B', tagline: 'Terveys ja koulutus edellä' },
