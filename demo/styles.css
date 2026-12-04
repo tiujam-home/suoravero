@@ -36,8 +36,8 @@ body{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px
 .appbar.brandbar{gap:14px}
 .appbar.brandbar .mark{width:64px;height:64px;border-radius:18px;background:#fff;box-shadow:0 2px 10px rgba(20,40,20,.12)}
 .appbar.brandbar .mark svg{border-radius:18px}
-.appbar.brandbar .name{font-size:20px}
-.appbar.brandbar .name small{font-size:16px;margin-top:2px;color:#3A443A}
+.appbar.brandbar .name{font-size:20px;line-height:1.15}
+.appbar.brandbar .name small{font-size:16px;font-weight:400;line-height:1.25;margin-top:0;color:#3A443A}
 .mark{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 0 0 1px var(--green-200)}
 .mark svg{display:block;border-radius:10px}
 .appbar .name{font-weight:700;font-size:17.5px;letter-spacing:-.01em}
@@ -203,9 +203,9 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
 .seg button{flex:1;border:0;background:none;font-size:16px;font-weight:600;padding:8px 0;border-radius:999px;color:var(--ink-2)}
 .seg button.on{background:var(--green);color:#fff}
-.budget{display:flex;align-items:center;gap:16px;padding:16px 18px;background:linear-gradient(115deg,#fff 55%,#F4F8EF)}
+.budget{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 18px;background:linear-gradient(115deg,#fff 55%,#F4F8EF)}
 .budget .ring{flex:0 0 auto;display:block}
-.budget .left{font-size:16px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px;min-width:0}
+.budget .left{flex:1 1 0;font-size:16px;color:var(--ink-2);display:flex;flex-direction:column;gap:2px;min-width:0}
 .budget .left b{display:block;font-size:20.5px;color:var(--ink);margin-bottom:2px}
 .budget .per strong{color:var(--green);font-weight:700}.locked{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:var(--r-lg);background:repeating-linear-gradient(135deg,#EEF2EC 0 8px,#E7ECE5 8px 16px);box-shadow:inset 0 0 0 1.5px #D3DBD1}
 .locked .ic{width:34px;height:34px;border-radius:11px;background:#fff;display:grid;place-items:center;flex:0 0 auto}
@@ -261,11 +261,10 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .nw{font-size:13px;color:#6F786E;white-space:nowrap}
 .res .pts{--d:min(20px,calc((100cqi - 100px) / 10))}
 .fig .nw{font-size:inherit}
-.cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:16px;color:var(--ink-2)}
-.cats-hint span{display:flex;align-items:center;gap:6px}
-.cats-hint .dot{width:12px;height:12px;border-radius:50%;background:var(--green-500)}
-.cats-hint .gh{width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
-/* Kytkin: näytä nykyinen budjetti (oletuksena pois). */
+/* Kytkin: näytä nykyinen budjetti (oletuksena pois). Pistekortin alalaidassa koko levyinen rivi. */
+.curtoggle{flex:1 0 100%;margin:-2px 0 -4px;padding:12px 0 0;border-top:1px solid #DCE4D9;color:var(--ink);text-align:left}
+.curtoggle .lbl{flex:1}
+.curtoggle .gh{flex:none;width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
 .switch{display:flex;align-items:center;gap:8px;margin-left:auto;padding:6px 0;border:0;background:none;font:inherit;font-size:16px;color:var(--ink-2);cursor:pointer}
 .switch .track{position:relative;flex:0 0 40px;height:24px;border-radius:99px;background:#C9D1C7;transition:background-color .2s ease}
 .switch .knob{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,30,20,.25);transition:transform .2s ease}

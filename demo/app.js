@@ -216,8 +216,7 @@
     // Vain Verosi on avattava (valinnainen oma summa); muut askeleet seuraavat polkua.
     const taxOpen = ui.shown = ui.open === 'vero' ? 'vero' : null;
     // Ensikävijälle näkyvä otsikko ja johdanto; palaavalle kävijälle otsikko vain ruudunlukijalle.
-    // Ensikävijällä otsikko kertoo viestin, joten bannerin alaotsikko jätetään pois (ei kahta kilpailevaa otsikkoa).
-    return `${brand('Kansan budjetti', fresh ? '' : 'Päätä itse, mihin verosi menevät')}
+    return `${brand('Kansan budjetti', 'Päätä itse, mihin verosi menevät')}
     <main>
       ${fresh ? `<div class="intro"><h1 class="homeh" tabindex="-1">Jos sinä saisit päättää, mihin<br> verosi menisivät?</h1><p class="lead">Nyt saat. Jaa 10&nbsp;pistettä valtiolle ja&nbsp;10&nbsp;kunnalle.</p>
         ${aboutText()}</div>`
@@ -319,11 +318,10 @@
           <span>${num(used(lvl))} / 10 jaettu</span>
           <span class="per">1 piste = <strong>${eur(per)}</strong></span>
           <span class="stepnote">Yksi painallus = ½ pistettä</span></div>
+        <!-- Nykyinen budjetti näytetään vain pyynnöstä (oletuksena pois), jotta oma jako syntyy ilman ankkuria. -->
+        <button class="switch curtoggle" role="switch" aria-checked="${!!ui.showCur}" data-action="toggle-cur"><i class="gh" aria-hidden="true"></i><span class="lbl">Näytä nykyinen budjetti</span><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
       </section>
       ${baseNote(lvl)}
-      <!-- Nykyinen budjetti näytetään vain pyynnöstä (oletuksena pois), jotta oma jako syntyy ilman ankkuria. -->
-      <div class="cats-hint"><span><i class="dot"></i>Sinun pisteesi</span>
-        <button class="switch" role="switch" aria-checked="${!!ui.showCur}" data-action="toggle-cur"><span class="track" aria-hidden="true"><span class="knob"></span></span><i class="gh"></i>Nykyinen budjetti</button></div>
       <section class="cats${ui.showCur ? '' : ' nocur'}">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
