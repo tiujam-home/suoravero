@@ -294,8 +294,10 @@
           <span class="stepnote">Yksi painallus = ½ pistettä</span></div>
       </section>
       ${baseNote(lvl)}
-      <p class="cats-hint"><span><i class="dot"></i>Sinun pisteesi</span><span><i class="gh"></i>Nykyinen budjetti</span></p>
-      <section class="cats">
+      <!-- Nykyinen budjetti näytetään vain pyynnöstä (oletuksena pois), jotta oma jako syntyy ilman ankkuria. -->
+      <div class="cats-hint"><span><i class="dot"></i>Sinun pisteesi</span>
+        <button class="switch" role="switch" aria-checked="${!!ui.showCur}" data-action="toggle-cur"><span class="track" aria-hidden="true"><span class="knob"></span></span><i class="gh"></i>Nykyinen budjetti</button></div>
+      <section class="cats${ui.showCur ? '' : ' nocur'}">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
           <span class="ic" style="background:${PALETTE[c.c].bg}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
@@ -305,7 +307,7 @@
             <output>${num(a[i])}</output>
             <button class="p${r ? '' : ' full'}" data-inc="${i}" aria-label="Lisää puoli pistettä: ${c.name}">${svg('M12 6v12M6 12h12', 'currentColor', 14, 2.6)}</button>
           </span>
-          <span class="ghostrow" role="img" aria-label="${c.name}: sinä ${ptsTxt(a[i])}, nykyinen budjetti ${ptsTxt(L.current[i])}">
+          <span class="ghostrow" role="img" aria-label="${c.name}: sinä ${ptsTxt(a[i])}${ui.showCur ? `, nykyinen budjetti ${ptsTxt(L.current[i])}` : ''}">
             ${dots(a[i], L.current[i], PALETTE[c.c])}
             <span class="nw">nyt ${ptsTxt(L.current[i])}</span>
           </span>
@@ -620,6 +622,16 @@
         break;
       }
       case 'cancel-tax': cancelTax(); break;
+      // Nykyisen budjetin näyttö jakosivulla: vaihdetaan luokka ilman uudelleenpiirtoa, jotta häivytys näkyy.
+      case 'toggle-cur':
+        ui.showCur = !ui.showCur;
+        el.setAttribute('aria-checked', ui.showCur);
+        app.querySelector('.cats').classList.toggle('nocur', !ui.showCur);
+        app.querySelectorAll('.ghostrow').forEach((g, i) => {
+          const L = LEVELS[lvl], c = L.cats[i];
+          g.setAttribute('aria-label', `${c.name}: sinä ${ptsTxt(state.alloc[lvl][i])}${ui.showCur ? `, nykyinen budjetti ${ptsTxt(L.current[i])}` : ''}`);
+        });
+        break;
       // Esittelyn avaus ilman uudelleenpiirtoa, jotta siirtymä näkyy.
       case 'more':
         ui.more = !ui.more;

@@ -249,6 +249,17 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .cats-hint span{display:flex;align-items:center;gap:6px}
 .cats-hint .dot{width:12px;height:12px;border-radius:50%;background:var(--green-500)}
 .cats-hint .gh{width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
+/* Kytkin: näytä nykyinen budjetti (oletuksena pois). */
+.switch{display:flex;align-items:center;gap:8px;margin-left:auto;padding:6px 0;border:0;background:none;font:inherit;font-size:16px;color:var(--ink-2);cursor:pointer}
+.switch .track{position:relative;flex:0 0 40px;height:24px;border-radius:99px;background:#C9D1C7;transition:background-color .2s ease}
+.switch .knob{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,30,20,.25);transition:transform .2s ease}
+.switch[aria-checked="true"] .track{background:var(--green)}
+.switch[aria-checked="true"] .knob{transform:translateX(16px)}
+.switch:focus-visible{outline:2px solid var(--green);outline-offset:3px;border-radius:8px}
+/* Kytkin pois: haamualue ja "nyt x p" piiloon häivyttäen. */
+.pts .ghost,.ghostrow .nw{transition:opacity .2s ease}
+.cats.nocur .pts .ghost,.cats.nocur .ghostrow .nw{opacity:0}
+@media (prefers-reduced-motion:reduce){.switch .track,.switch .knob,.pts .ghost,.ghostrow .nw{transition:none}}
 .cat.zero .t b{color:var(--ink-2);font-weight:500}
 .step{display:flex;align-items:center;gap:6px}
 .step button{position:relative;width:32px;height:32px;padding:0;border-radius:50%;border:0;background:var(--green-50);color:var(--green);display:grid;place-items:center}
