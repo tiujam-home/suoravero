@@ -775,4 +775,29 @@
   window.addEventListener('hashchange', () => { ui.open = undefined; ui.info = undefined; ui.confirmReset = false; hideTip(); render(); focusHeading(); });
   render();
   trackOnce('kaynti');
+
+  // ---------- uusi versio ----------
+  // Puhelimen selain näyttää auki jääneen välilehden muistista, joten uusi versio ei näy ennen uudelleenlatausta.
+  // Kun välilehteen palataan, haetaan tuore index.html ja verrataan sen tiedostoversioita (versioi.js) ladattuihin.
+  // Jos ne ovat muuttuneet, sivu ladataan uudelleen; jako säilyy, koska se on localStoragessa.
+  // Artefaktiversiossa tiedostot ovat sivun sisällä (ei ?v=-tunnisteita), joten tarkistus ei tee siellä mitään.
+  const versionsOf = html => (html.match(/\b[\w-]+\.(?:css|js)\?v=[0-9a-f]+/g) || []).sort().join(' ');
+  const loaded = versionsOf([...document.querySelectorAll('link[href*="?v="],script[src*="?v="]')].map(e => e.getAttribute('href') || e.getAttribute('src')).join(' '));
+  let lastCheck = Date.now();
+  async function checkVersion() {
+    if (!loaded || Date.now() - lastCheck < 30000) return; // korkeintaan kerran 30 sekunnissa
+    lastCheck = Date.now();
+    try {
+      const res = await fetch(location.pathname, { cache: 'no-store' });
+      if (!res.ok) return;
+      const fresh = versionsOf(await res.text());
+      if (!fresh || fresh === loaded) return;
+      // Ei latauskierrettä: sama uusi versio yritetään ladata vain kerran (esim. jos palvelin tarjoaa vanhaa välimuistista).
+      if (sessionStorage.getItem('sv-versio') === fresh) return;
+      sessionStorage.setItem('sv-versio', fresh);
+      location.reload();
+    } catch (e) { /* offline tms.: jatketaan vanhalla versiolla */ }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(); });
+  window.addEventListener('pageshow', e => { if (e.persisted) checkVersion(); }); // palautus selaimen välimuistista (bfcache)
 })();
