@@ -276,25 +276,9 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .ghostrow.tap{align-self:stretch;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ghostrow.tap .pts i{transition:background .15s,transform .12s}
 @media (hover:hover){.ghostrow.tap:hover .pts i{box-shadow:inset 0 0 0 1.5px #5E6A5C}}
-.donec{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:24px 18px}
-.donec .h2{margin:4px 0 0;line-height:1.3}
-.donec p{margin:0;font-size:16px;color:var(--ink-2)}
-.donec .stack{align-self:stretch;margin-top:6px}
-.sharec{display:flex;flex-direction:column;gap:12px;text-align:center}
-.sharec p{margin:0;font-size:16px;color:var(--ink-2)}
 .sublinks{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin:-4px 0}
 .card .sublinks{margin:8px 0 -6px}
 /* Puoluevertailun erot sektoreittain. */
-.diffs{width:100%;border-collapse:collapse;margin-top:14px;font-size:16px;font-variant-numeric:tabular-nums}
-.diffs th,.diffs td{padding:7px 0;text-align:right;border-top:1px dashed var(--line);white-space:nowrap}
-.diffs thead th{border-top:0;padding-top:0;font-size:14px;font-weight:600;color:var(--ink-2)}
-.diffs th:first-child{text-align:left;white-space:normal;font-weight:500;padding-right:8px}
-.diffs td{width:2.6em;padding-left:6px}
-.diffs tbody th{position:relative;padding-left:18px}
-.diffs tbody th i{position:absolute;left:0;top:13px;width:10px;height:10px;border-radius:3px}
-.diffs td:last-child{font-weight:700;color:var(--ink-2)}
-.diffs td.up{color:var(--green)}
-.diffs td.down{color:#B4442E}
 .yousum .simrow{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px;font-size:16px;color:var(--ink-2)}
 .yousum .simrow b{font-size:22px;color:var(--green)}
 .yousum .sum{margin:0;flex-direction:column;gap:2px}
@@ -443,13 +427,11 @@ h1[tabindex="-1"]:focus{outline:none}
   /* 10/10: kehä välähtää kierroksen ympäri, rasti piirtyy ja alapalkin nappi syttyy */
   .ring.full path:not(.chk){animation:flash .5s ease-out calc(var(--i) * 45ms) both}
   @keyframes flash{0%,100%{filter:none}40%{filter:brightness(1.35) saturate(1.2)}}
-  .ring.full .chkc,.enter .donec .chkc{transform-box:fill-box;transform-origin:center;animation:chkc .35s cubic-bezier(.34,1.56,.64,1) .2s both}
-  .ring.full .chk,.enter .donec .chk{stroke-dasharray:1;animation:draw .3s ease-out .45s both}
+  .ring.full .chkc{transform-box:fill-box;transform-origin:center;animation:chkc .35s cubic-bezier(.34,1.56,.64,1) .2s both}
+  .ring.full .chk{stroke-dasharray:1;animation:draw .3s ease-out .45s both}
   @keyframes chkc{from{transform:scale(0)}to{transform:scale(1)}}
   .foot .btn.enable{animation:enable .45s ease-out}
   @keyframes enable{from{background:var(--green-200);color:var(--green-700);box-shadow:none}}
-  /* Kiitosnäkymä: siivut ilmestyvät vuorotellen */
-  .enter .donec .ring path:not(.chk){stroke-dasharray:1;animation:draw .3s ease-out calc(var(--i) * 40ms) both}
   /* Tulokset: pallot täyttyvät rivi kerrallaan ja oma merkki liukuu paikalleen */
   .enter .res .pts i.f{animation:fillin .3s ease-out calc(var(--r) * 60ms + var(--k) * 25ms) both}
   @keyframes fillin{from{transform:scale(.4);opacity:0}}

@@ -122,9 +122,8 @@
         : `<text x="50" y="61" text-anchor="middle" font-size="${Number.isInteger(u) ? 32 : 25}" font-weight="700" fill="${u ? '#1F2A1F' : '#006600'}">${num(u || TOTAL)}</text>`;
       return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${c}</svg>`;
     }
-    const center = r
-      ? `<text x="50" y="52" text-anchor="middle" font-size="${Number.isInteger(r) ? 26 : 21}" font-weight="700" fill="#1F2A1F">${num(r)}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="#5E665E">jäljellä</text>`
-      : check;
+    // Jäljellä olevat pisteet kerrotaan kehän vieressä tekstinä, joten keskelle tulee vain valmiin jaon rasti.
+    const center = r ? '' : check;
     // Viimeinen piste jaettu tällä muutoksella: kehä välähtää kerran ympäri.
     const full = prev && sum(prev) < TOTAL && !r;
     return `<svg class="ring${full ? ' full' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
@@ -199,9 +198,9 @@
     const u = used(l), ok = state.confirmed[l];
     const title = l === 'kunta' ? `Kunnan verot · ${DEMO.municipality}` : 'Valtion verot';
     const gen = l === 'kunta' ? 'kunnan' : 'valtion';
-    // Iso euromäärä saa selitteen, ja pakollisten menojen osuus kerrotaan, jotta 10 × pisteen arvo täsmää jaettavaan summaan.
+    // Iso euromäärä saa selitteen; pakolliset menot selitetään jakosivun lukitussa kortissa.
     if (l === next) return curStep(n, title, `
-          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pk">${l === 'kunta' ? 'Kunnan' : 'Valtion'} osuus veroistasi</span><span class="pv">${eur(levelTax(l))}</span><span class="pm">josta ${eur(lockedTax(l))} pakollisiin menoihin</span><span class="pm">${u ? `<b>${num(u)}/10 pistettä</b> jaettu` : `Jaat <b>${eur(freeTax(l))}</b> · 1 piste ${freeTax(l) % TOTAL ? '≈' : '='} ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
+          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pk">${l === 'kunta' ? 'Kunnan' : 'Valtion'} osuus veroistasi</span><span class="pv">${eur(levelTax(l))}</span><span class="pm">${u ? `<b>${num(u)}/10 pistettä</b> jaettu` : `Jaat <b>${eur(freeTax(l))}</b> · 1 piste ${freeTax(l) % TOTAL ? '≈' : '='} ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
           <button class="btn" data-go="jako/${l}">${u ? `Jatka ${gen} jakoa` : `Aloita ${gen} jako`}</button>`);
     if (ok) return stepRow(n, 'ok', title, `${eur(levelTax(l))} · vahvistettu`, pointRing(l, 38, true), `jako/${l}`);
     if (u) return stepRow(n, 'todo', title, `${eur(levelTax(l))} · ${num(u)}/10 jaettu`, pointRing(l, 38, true), `jako/${l}`);
@@ -221,7 +220,6 @@
   // Etusivun lyhyet tiedot: määräaika, osallistuminen ja yksityisyys.
   const facts = () => `<ul class="facts">
         <li>${svg('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2', 'currentColor', 18)}<span>Äänestys on auki <b>${DEMO.closes}</b> asti. Voit muuttaa jakoasi siihen saakka.</span></li>
-        <li>${svg('M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM16 11a2.5 2.5 0 1 0 0-5', 'currentColor', 18)}<span>${DEMO.participation} % äänioikeutetuista on jo jakanut veronsa.</span></li>
         <li>${svg('M12 3l7 3v5c0 4.4-3 8.3-7 10-4-1.7-7-5.6-7-10V6z', 'currentColor', 18)}<span>Jakosi on nimetön. Demossa se pysyy vain tässä selaimessa.</span></li>
       </ul>`;
   // Virallinen esittely: ensimmäinen lause näkyy aina, loput aukeavat "Lue lisää" -linkistä animoiden
@@ -348,9 +346,8 @@
       <section class="card budget">
         ${pointRing(lvl, 96)}
         <div class="left"><b>${r ? `${num(r)} ${pisteWord(r)} jäljellä` : 'Kaikki jaettu!'}</b>
-          <span>${num(used(lvl))} / 10 jaettu</span>
           <span class="per">1 piste = <strong>${eur(per)}</strong></span>
-          <span class="stepnote">Napauta palloja tai paina + / −</span></div>
+          ${used(lvl) ? '' : '<span class="stepnote">Napauta palloja tai paina + / −</span>'}</div>
         <!-- Nykyinen budjetti näytetään vain pyynnöstä (oletuksena pois), jotta oma jako syntyy ilman ankkuria. -->
         <button class="switch curtoggle" role="switch" aria-checked="${!!ui.showCur}" data-action="toggle-cur"><i class="gh" aria-hidden="true"></i><span class="lbl">Näytä nykyinen budjetti</span><span class="track" aria-hidden="true"><span class="knob"></span></span></button>
       </section>
@@ -376,7 +373,6 @@
       ${r ? '' : subLinks(`<button class="link" data-go="vertailu/${lvl}">Vertaa jakoasi puolueisiin</button>`)}
       ${lockedCard(lvl)}
       ${state.confirmed[lvl] ? tip('M4 12.5l5 5L20 6.5', 'Tämä jako on vahvistettu. Jos muutat sitä, vahvista uudelleen.') : ''}
-      ${demoBox()}
     </main>
     <div class="foot">
       ${r ? `<button class="btn" disabled>Jaa vielä ${num(r)} ${pisteWord(r)}</button>`
@@ -389,10 +385,6 @@
     const ranked = Object.keys(PARTIES).map(k => ({ k, s: similarity(a, L.parties[k].profile) })).sort((x, y) => y.s - x.s);
     const sel = ui.cmp[lvl] || ranked[0].k;
     const p = PARTIES[sel], prof = L.parties[sel].profile;
-    // Erot sektoreittain suurimmasta pienimpään: vastaa suoraan kysymykseen "missä olemme eri mieltä?".
-    const diffs = L.cats.map((c, i) => ({ c, you: a[i], them: prof[i], d: a[i] - prof[i] })).filter(x => x.you || x.them)
-      .sort((x, y) => Math.abs(y.d) - Math.abs(x.d));
-    const sgn = d => d > 0 ? '+' + num(d) : d < 0 ? '−' + num(-d) : '±0';
     return `${bar('Kuka ajattelee kuten sinä?', 'jako/' + lvl)}
     <main>
       ${seg(lvl, 'vertailu', k => used(k) > 0)}
@@ -410,15 +402,9 @@
         ${stack(lvl, a, 0, false, 'Sinun jakosi: ' + listText(lvl, a))}
         <div class="row-l"><span>${p.name}</span><span>10 pistettä</span></div>
         ${stack(lvl, prof, 0, false, p.name + ': ' + listText(lvl, prof))}
-        <table class="diffs">
-          <caption class="visually-hidden">Erot sektoreittain, pisteinä</caption>
-          <thead><tr><th scope="col">Sektori</th><th scope="col">Sinä</th><th scope="col">${p.name.replace('Puolue ', '')}</th><th scope="col">Ero</th></tr></thead>
-          <tbody>${diffs.map(x => `<tr><th scope="row"><i style="background:${PALETTE[x.c.c].bar}"></i>${x.c.name}</th><td>${num(x.you)}</td><td>${num(x.them)}</td><td class="${x.d > 0 ? 'up' : x.d < 0 ? 'down' : ''}">${sgn(x.d)}</td></tr>`).join('')}</tbody>
-        </table>
         ${subLinks(`<button class="link" data-action="adopt" data-party="${sel}">Vaihda ${p.name}:n jakoon ja muokkaa sitä</button>`)}
       </section>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Vertailu on tietoa, ei suositus. Sinun jakosi on yhtä arvokas, vaikka se ei muistuttaisi yhtäkään puoluetta.' : 'Jaa ensin pisteesi, niin näet, kuka on lähimpänä sinua.')}
-      ${demoBox()}
     </main>
     <div class="foot">
       ${left(lvl) ? `<button class="btn" data-go="jako/${lvl}">Palaa jakamaan</button>`
@@ -441,12 +427,6 @@
         <div class="sum lockrow"><span>${svg(lockIcon, 'currentColor', 14)}Pakolliset menot (lukittu)</span><b>${eur(lockedTax(lvl))}</b></div>
         ${subLinks(`<button class="link" data-go="jako/${lvl}">Muokkaa jakoa</button>`)}
       </section>
-      <section class="info">
-        <h3>Entä jos en äänestä?</h3>
-        <p>Silloin verosi jaetaan puolueiden kesken ${L.election} tuloksen mukaan, ja kukin puolue käyttää osuutensa oman ohjelmansa painotuksilla.</p>
-      </section>
-      ${tip('M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3', 'Jakosi on salainen. Tuloksissa näkyvät vain koosteet.')}
-      ${demoBox()}
     </main>
     <div class="foot">
       ${state.confirmed[lvl]
@@ -455,34 +435,6 @@
     </div>`;
   }
 
-  // Vahvistuksen jälkeinen näkymä: ääni on laskettu, ja tästä jatketaan seuraavaan tasoon tai tuloksiin.
-  function doneView(lvl) {
-    if (!state.confirmed[lvl]) return home();
-    const other = Object.keys(LEVELS).find(k => !state.confirmed[k]);
-    const gen = l => l === 'kunta' ? 'kunnan' : 'valtion';
-    return `${bar('Ääni vahvistettu', '')}
-    <main>
-      <section class="card donec">
-        ${pointRing(lvl, 96)}
-        <h2 class="h2">${other ? `Kiitos! ${gen(lvl)[0].toUpperCase() + gen(lvl).slice(1)} verojen jakosi on mukana kansan budjetissa.` : 'Kiitos! Molemmat jakosi on vahvistettu.'}</h2>
-        <p>Voit muuttaa jakoa ${DEMO.closes} asti.</p>
-        ${stack(lvl, state.alloc[lvl], 14, false, 'Jakosi: ' + listText(lvl, state.alloc[lvl]))}
-      </section>
-      ${other ? tip(null, `Seuraavaksi <b>${other === 'kunta' ? 'kunnan verot · ' + DEMO.municipality : 'valtion verot'}</b>: jaettavana ${eur(freeTax(other))}.`)
-        // Viimeinen vahvistus: demo leviää vain jakamalla, joten jakaminen nostetaan esiin.
-        : `<section class="card sharec"><p>Mitä useampi jakaa veronsa, sitä paremmin kansan tahto näkyy.</p>
-          <button class="btn ghost" data-action="share-demo">${svg(shareIcon, 'currentColor', 18)}Jaa demo eteenpäin</button></section>`}
-      ${subLinks(
-        other ? `<button class="link" data-go="tulokset/${lvl}">Katso ${gen(lvl)} tulokset</button>` : '',
-        `<button class="link" data-action="share" data-level="${lvl}">Jaa oma jakosi</button>`,
-        '<button class="link" data-go="">Etusivulle</button>')}
-      ${demoBox()}
-    </main>
-    <div class="foot">
-      ${other ? `<button class="btn" data-go="jako/${other}">${used(other) ? `Jatka ${gen(other)} jakoa` : `Aloita ${gen(other)} jako`}</button>`
-              : `<button class="btn" data-go="tulokset/${lvl}">Katso tulokset</button>`}
-    </div>`;
-  }
 
   function computeResults(lvl) {
     const L = LEVELS[lvl], p = ui.part / 100;
@@ -556,7 +508,6 @@
         <h2 class="h2">Tulokset avautuvat, kun olet vahvistanut jakosi</h2>
         <p>Näin muiden valinnat eivät ohjaa omaasi. ${lvl === 'kunta' ? 'Kunnan' : 'Valtion'} verojen jakosi: ${num(used(lvl))} / 10 pistettä.</p>
       </section>
-      ${demoBox()}
     </main>
     <div class="foot">
       <button class="btn" data-go="jako/${lvl}">${used(lvl) ? 'Jatka jakoa' : 'Jaa verot'}</button>
@@ -567,7 +518,6 @@
       ${seg(lvl, 'tulokset', k => state.confirmed[k])}
       <div id="res" style="display:flex;flex-direction:column;gap:12px">${resultsBody(lvl)}</div>
       <p class="note center">Nykyinen budjetti on vuoden ${DEMO.year - 1} talousarviosta. Kansan budjetti, osallistuminen ja puolueet ovat keksittyjä.</p>
-      ${demoBox()}
     </main>
     <div class="foot">
       <button class="btn" data-action="share" data-level="${lvl}">${svg(shareIcon, 'currentColor', 20)}Jaa oma jakosi</button>
@@ -614,7 +564,6 @@
         ? 'Mihin sinun verosi menisivät? Jaa omat pisteesi ja vertaa.'
         : `Sinun jakosi ja tämä jako ovat <b>${mine} %</b> samanlaiset.`)}
       ${subLinks('<button class="link" data-go="">Mikä Kansan budjetti on?</button>')}
-      ${demoBox()}
     </main>
     <div class="foot">
       ${state.confirmed[lvl] ? `<button class="btn" data-go="tulokset/${lvl}">Katso tulokset</button>`
@@ -684,7 +633,7 @@
   }
 
   // ---------- reititys ----------
-  const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results, jaettu: shared, kiitos: doneView };
+  const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results, jaettu: shared };
   function render() {
     // Reitit ovat muotoa #jako-valtio (pelkkä #nimi toimii myös jaetuissa linkeissä); jaettu jako #jaettu-valtio-koodi.
     const [view, lvl, code] = location.hash.replace(/^#/, '').split('-');
@@ -694,11 +643,12 @@
     const bb = app.querySelector('.brandbar');
     if (bb && !ui.logoShown) bb.classList.add('logo-in');
     ui.logoShown = true;
-    // Sisääntuloanimaatiot (tulokset, kiitos) vain kun näkymä vaihtuu, ei saman näkymän uudelleenpiirrossa.
+    // Sisääntuloanimaatiot (tulokset) vain kun näkymä vaihtuu, ei saman näkymän uudelleenpiirrossa.
     const fresh = location.hash !== ui.lastHash; ui.lastHash = location.hash;
     app.classList.toggle('enter', fresh);
     const sim = app.querySelector('[data-sim]');
     if (sim && fresh) countUp(sim, 0, +sim.dataset.sim, v => Math.round(v) + ' %', 700);
+    if (ui.toastNext) { toast(ui.toastNext); ui.toastNext = null; }
     if (view === 'jaettu' && LEVELS[lvl]) trackOnce('jaettu');
     if (view === 'tietoa') trackOnce('tietoa');
     if (view === 'vertailu' && LEVELS[lvl]) trackOnce('vertailu');
@@ -831,7 +781,10 @@
       case 'confirm': {
         const l = el.dataset.level;
         state.confirmed[l] = true; save(); trackOnce('vahvistettu_' + l);
-        go('kiitos/' + l); break;
+        // Ei erillistä kiitossivua: etusivu näyttää vahvistetun askeleen ja seuraavan vaiheen, ilmoitus kuittaa äänen.
+        const other = Object.keys(LEVELS).find(k => !state.confirmed[k]);
+        ui.toastNext = other ? `Ääni laskettu ✓ Seuraavaksi ${other === 'kunta' ? 'kunnan' : 'valtion'} verot` : 'Ääni laskettu ✓ Molemmat jakosi on vahvistettu';
+        go(''); break;
       }
       case 'share': track('jaa'); shareMine(el.dataset.level); break;
       case 'share-demo': track('jaa'); shareDemo(); break;
