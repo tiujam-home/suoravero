@@ -493,6 +493,53 @@
     </div>`;
   }
 
+  // ---------- jaettu jako ----------
+  // Jakolinkki #jaettu-kunta-6530200: yksi merkki sektoria kohden, puolikkaina pisteinä base36-muodossa (0–k).
+  // Näkymä vain näyttää jaon; avaajan oma jako ei muutu.
+  const encodeAlloc = a => a.map(v => Math.round(v * 2).toString(36)).join('');
+  function decodeAlloc(lvl, code) {
+    const n = LEVELS[lvl].cats.length;
+    if (!code || code.length !== n || !/^[0-9a-k]+$/.test(code)) return null;
+    const a = [...code].map(ch => parseInt(ch, 36) / 2);
+    const s = sum(a);
+    return s > 0 && s <= TOTAL ? a : null;
+  }
+  function shared(lvl, code) {
+    const L = LEVELS[lvl], a = decodeAlloc(lvl, code);
+    if (!a) return home();
+    const rows = L.cats.map((c, i) => ({ c, v: a[i], cur: L.current[i] })).sort((x, y) => y.v - x.v);
+    const mine = used(lvl) ? similarity(state.alloc[lvl], a) : null;
+    return `${bar(`Näin joku jakoi ${lvl === 'kunta' ? 'kunnan' : 'valtion'} verot`, '')}
+    <main>
+      <section class="card">
+        <h2 class="h2" style="margin-bottom:10px">${lvl === 'kunta' ? 'Kunnan verot · ' + DEMO.municipality : L.title}</h2>
+        ${stack(lvl, a, 14, false, 'Jaettu jako: ' + listText(lvl, a))}
+      </section>
+      <h2 class="h2 sect">Jaettu jako vs. nykyinen</h2>
+      <section class="cats">
+        ${rows.map(r => `
+        <div class="cat res">
+          <span class="ic" style="--pc:${PALETTE[r.c.c].bar}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
+          <span class="t"><b>${r.c.name}</b></span>
+          <span class="rv">${pct(r.v * 10)}</span>
+          <span class="ghostrow" role="img" aria-label="${r.c.name}: jaettu jako ${pct(r.v * 10)}, nykyinen budjetti ${pct(r.cur * 10)}">
+            ${dots(r.v, r.cur, PALETTE[r.c.c])}
+            <span class="nw">nyt ${pct(r.cur * 10)}</span>
+          </span>
+        </div>`).join('')}
+      </section>
+      <p class="note sect">Osuudet äänestettävistä ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista, 1 pallo = 10 %. Katkoviiva näyttää nykyisen budjetin.</p>
+      ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', mine === null
+        ? 'Mihin sinun verosi menisivät? Jaa omat pisteesi ja vertaa.'
+        : `Sinun jakosi ja tämä jako ovat <b>${mine} %</b> samanlaiset.`)}
+      ${demoBox()}
+    </main>
+    <div class="foot">
+      <button class="btn" data-go="jako/${lvl}">${used(lvl) ? 'Katso oma jakosi' : 'Tee oma jakosi'}</button>
+      <button class="btn ghost" data-go="">Mikä Kansan budjetti on?</button>
+    </div>`;
+  }
+
   // ---------- tietoa konseptista ----------
   // Vastaukset ensimmäisiin kysymyksiin, joita demo herättää. Kuvaa demon todellista mallia.
   const FAQ = [
@@ -553,12 +600,13 @@
   }
 
   // ---------- reititys ----------
-  const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results };
+  const routes = { jako: allocate, vertailu: compare, vahvista: confirmView, tulokset: results, jaettu: shared };
   function render() {
-    // Reitit ovat muotoa #jako-valtio (pelkkä #nimi toimii myös jaetuissa linkeissä).
-    const [view, lvl] = location.hash.replace(/^#/, '').split('-');
+    // Reitit ovat muotoa #jako-valtio (pelkkä #nimi toimii myös jaetuissa linkeissä); jaettu jako #jaettu-valtio-koodi.
+    const [view, lvl, code] = location.hash.replace(/^#/, '').split('-');
     const fn = routes[view];
-    app.innerHTML = view === 'tietoa' ? about() : fn && LEVELS[lvl] ? fn(lvl) : home();
+    app.innerHTML = view === 'tietoa' ? about() : fn && LEVELS[lvl] ? fn(lvl, code) : home();
+    if (view === 'jaettu' && LEVELS[lvl]) trackOnce('jaettu');
     if (view === 'tietoa') trackOnce('tietoa');
     if (view === 'vertailu' && LEVELS[lvl]) trackOnce('vertailu');
     if (view === 'tulokset' && state.confirmed[lvl]) trackOnce('tulokset');
@@ -601,13 +649,15 @@
   // ---------- oman jaon jakaminen ----------
   function shareMine(lvl) {
     const a = state.alloc[lvl], cats = LEVELS[lvl].cats;
-    const top = cats.map((c, i) => ({ n: c.name, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v).slice(0, 4)
+    const all = cats.map((c, i) => ({ n: c.name, v: a[i] })).filter(x => x.v).sort((x, y) => y.v - x.v)
       .map(x => `${x.n} ${pct(x.v * 10)}`).join(', ');
-    return shareText(`Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${top}. Mihin sinun verosi menisivät? Kokeile Kansan budjetti -demoa:`);
+    // Linkki avaa saman jaon vastaanottajalle (#jaettu-taso-koodi).
+    return shareText(`Jaoin ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroni näin: ${all}. Mihin sinun verosi menisivät?`, `#jaettu-${lvl}-${encodeAlloc(a)}`);
   }
   const shareDemo = () => shareText('Jaoin veroni Kansan budjetti -demossa. Mihin sinun verosi menisivät? Kokeile:');
-  async function shareText(text) {
-    const url = location.href.split('#')[0];
+  async function shareText(text, hash = '') {
+    // Ilman kyselyosaa, jotta seurantaparametrit (esim. fbclid) eivät kulje jaossa eteenpäin.
+    const url = location.origin + location.pathname + hash;
     try {
       if (navigator.share) { await navigator.share({ title: 'Kansan budjetti', text, url }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }

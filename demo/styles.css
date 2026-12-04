@@ -261,10 +261,14 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .nw{font-size:13px;color:#6F786E;white-space:nowrap}
 .res .pts{--d:min(20px,calc((100cqi - 100px) / 10))}
 .fig .nw{font-size:inherit}
+/* Selite tulossivulla: kansan budjetti ja nykyinen budjetti. */
+.cats-hint{display:flex;align-items:center;gap:16px;margin:2px 6px -4px;font-size:16px;color:var(--ink-2)}
+.cats-hint span{display:flex;align-items:center;gap:6px}
+.cats-hint .dot{width:12px;height:12px;border-radius:50%;background:var(--green-500)}
+.cats-hint .gh,.curtoggle .gh{flex:none;width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
 /* Kytkin: näytä nykyinen budjetti (oletuksena pois). Pistekortin alalaidassa koko levyinen rivi. */
 .curtoggle{flex:1 0 100%;margin:-2px 0 -4px;padding:12px 0 0;border-top:1px solid #DCE4D9;color:var(--ink);text-align:left}
 .curtoggle .lbl{flex:1}
-.curtoggle .gh{flex:none;width:22px;height:14px;border-radius:99px;border:1.5px dashed #9FB09C;background:var(--green-100)}
 .switch{display:flex;align-items:center;gap:8px;margin-left:auto;padding:6px 0;border:0;background:none;font:inherit;font-size:16px;color:var(--ink-2);cursor:pointer}
 .switch .track{position:relative;flex:0 0 40px;height:24px;border-radius:99px;background:#C9D1C7;transition:background-color .2s ease}
 .switch .knob{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(20,30,20,.25);transition:transform .2s ease}

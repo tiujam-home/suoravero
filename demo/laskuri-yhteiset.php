@@ -13,6 +13,7 @@ const TAPAHTUMAT = [
     'puolueen_pohja'     => 'Puolueen jako otettu pohjaksi',
     'tulokset'           => 'Tulokset katsottu',
     'jaa'                => '"Jaa oma jakosi" painettu',
+    'jaettu'             => 'Jaettu linkki avattu',
     'verosumma'          => 'Oma verosumma syötetty',
     'nollaus'            => 'Demo nollattu',
     'tietoa'             => 'Tietoa konseptista avattu',
