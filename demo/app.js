@@ -483,6 +483,10 @@
       `Puolueet julkaisisivat omat jakonsa samassa muodossa, joten niitä voi verrata omaan jakoon. Vertailu on vapaaehtoinen ja avautuu vasta, kun olet jakanut pisteesi, jotta valinta on oma.`],
     ['Mitä minusta tallennetaan?',
       `Demossa jakosi ja verosummasi tallentuvat vain omaan selaimeesi, eivätkä ne lähde minnekään. ${COUNTER ? 'Sivuston käyttöä lasketaan nimettömästi, ilman evästeitä ja henkilötietoja: vain kuinka monta kertaa esimerkiksi jako on vahvistettu.' : 'Mitään ei lähetetä palvelimelle.'}`],
+    ['Kuka on tämän taustalla?',
+      `Yksi työtön UI/UX- ja palvelusuunnittelija, jolla oli yllättävän paljon aikaa miettiä, mihin hänen veroeuronsa oikein menevät. Kun vastausta ei löytynyt, hän teki asiasta käyttöliittymän, koska niin suunnittelijat käsittelevät tunteitaan.</p>
+      <p>Kansan budjetti on harrastusprojekti eikä virallinen palvelu, mutta suunnittelutyö on aivan oikeaa: käyttäjäpolku, saavutettavuus, testaus ja lukematon määrä kierroksia oman etusivun kritisointia.</p>
+      <p>Jos tiimisi tarvitsee ihmisen, joka tekee monimutkaisista asioista helppokäyttöisiä (ja tuntee nyt valtion menot paremmin kuin moni kansanedustaja), portfolio löytyy osoitteesta <a href="https://titiu.com/" target="_blank" rel="noopener">titiu.com</a>. Palkkatoiveen voi jakaa kymmeneen pisteeseen.`],
   ];
   function about() {
     return `${bar('Tietoa konseptista', '')}
