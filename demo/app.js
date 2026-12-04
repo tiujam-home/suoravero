@@ -122,8 +122,10 @@
         : `<text x="50" y="61" text-anchor="middle" font-size="${Number.isInteger(u) ? 32 : 25}" font-weight="700" fill="${u ? '#1F2A1F' : '#006600'}">${num(u || TOTAL)}</text>`;
       return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${c}</svg>`;
     }
-    // Jäljellä olevat pisteet kerrotaan kehän vieressä tekstinä, joten keskelle tulee vain valmiin jaon rasti.
-    const center = r ? '' : check;
+    // Keskellä jäljellä olevien pisteiden määrä (viereinen teksti kertoo sanat), valmiissa jaossa rasti.
+    const center = r
+      ? `<text class="rnum" x="50" y="${Number.isInteger(r) ? 59 : 57}" text-anchor="middle" font-size="${Number.isInteger(r) ? 28 : 22}" font-weight="700" fill="#1F2A1F">${num(r)}</text>`
+      : check;
     // Viimeinen piste jaettu tällä muutoksella: kehä välähtää kerran ympäri.
     const full = prev && sum(prev) < TOTAL && !r;
     return `<svg class="ring${full ? ' full' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
@@ -200,7 +202,7 @@
     const gen = l === 'kunta' ? 'kunnan' : 'valtion';
     // Iso euromäärä saa selitteen; pakolliset menot selitetään jakosivun lukitussa kortissa.
     if (l === next) return curStep(n, title, `
-          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pk">${l === 'kunta' ? 'Kunnan' : 'Valtion'} osuus veroistasi</span><span class="pv">${eur(levelTax(l))}</span><span class="pm">${u ? `<b>${num(u)}/10 pistettä</b> jaettu` : `Jaat <b>${eur(freeTax(l))}</b> · 1 piste ${freeTax(l) % TOTAL ? '≈' : '='} ${eur(freeTax(l) / TOTAL)}`}</span></span></div>
+          <div class="pbody">${pointRing(l, 60, true)}<span><span class="pk">${l === 'kunta' ? 'Kunnan' : 'Valtion'} osuus veroistasi</span><span class="pv">${eur(levelTax(l))}</span><span class="pm">${u ? `<b>${num(u)}/10 pistettä</b> jaettu` : `Jaat <b>${eur(freeTax(l))}</b> · loput pakollisiin menoihin`}</span></span></div>
           <button class="btn" data-go="jako/${l}">${u ? `Jatka ${gen} jakoa` : `Aloita ${gen} jako`}</button>`);
     if (ok) return stepRow(n, 'ok', title, `${eur(levelTax(l))} · vahvistettu`, pointRing(l, 38, true), `jako/${l}`);
     if (u) return stepRow(n, 'todo', title, `${eur(levelTax(l))} · ${num(u)}/10 jaettu`, pointRing(l, 38, true), `jako/${l}`);
@@ -345,7 +347,7 @@
     <main>
       <section class="card budget">
         ${pointRing(lvl, 96)}
-        <div class="left"><b>${r ? `${num(r)} ${pisteWord(r)} jäljellä` : 'Kaikki jaettu!'}</b>
+        <div class="left"><b>${r ? `${pisteWord(r)[0].toUpperCase() + pisteWord(r).slice(1)} jäljellä<span class="visually-hidden">: ${num(r)}</span>` : 'Kaikki jaettu!'}</b>
           <span class="per">1 piste = <strong>${eur(per)}</strong></span>
           ${used(lvl) ? '' : '<span class="stepnote">Napauta palloja tai paina + / −</span>'}</div>
         <!-- Nykyinen budjetti näytetään vain pyynnöstä (oletuksena pois), jotta oma jako syntyy ilman ankkuria. -->
@@ -357,7 +359,7 @@
         <div class="cat ${a[i] ? '' : 'zero'}">
           <button class="cathd" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}">
             <span class="ic" style="--pc:${PALETTE[c.c].bar}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-            <span class="t"><b>${nameWithCaret(c.name)}</b><span class="fig"><span class="eur">${eur(a[i] * per)}</span><span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span><span class="visually-hidden">, lisätietoja sektorista</span></span>
+            <span class="t"><b>${nameWithCaret(c.name)}</b><span class="fig"><span class="eur">${a[i] ? eur(a[i] * per) : ''}</span><span class="nw">${a[i] ? ' · ' : ''}nyt ${ptsTxt(L.current[i])}</span></span><span class="visually-hidden">, lisätietoja sektorista</span></span>
           </button>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä puoli pistettä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
@@ -380,6 +382,16 @@
     </div>`;
   }
 
+  // Palkkien alle yksi lause suurimmasta erosta, jotta värit saavat nimen ilman taulukkoa.
+  function biggestDiff(lvl, a, prof, name) {
+    if (!used(lvl)) return '';
+    const cats = LEVELS[lvl].cats;
+    const d = cats.map((c, i) => ({ c, d: prof[i] - a[i] })).sort((x, y) => Math.abs(y.d) - Math.abs(x.d))[0];
+    if (!d || !d.d) return `<p class="bigdiff">Jakonne ovat samat.</p>`;
+    const sw = `<i style="background:${PALETTE[d.c.c].bar}"></i>`;
+    const i = cats.indexOf(d.c);
+    return `<p class="bigdiff">Suurin ero: ${sw}<b>${d.c.name}</b>. Sinä ${num(a[i])} p, ${name} ${num(prof[i])} p.</p>`;
+  }
   function compare(lvl) {
     const L = LEVELS[lvl], a = state.alloc[lvl];
     const ranked = Object.keys(PARTIES).map(k => ({ k, s: similarity(a, L.parties[k].profile) })).sort((x, y) => y.s - x.s);
@@ -402,6 +414,7 @@
         ${stack(lvl, a, 0, false, 'Sinun jakosi: ' + listText(lvl, a))}
         <div class="row-l"><span>${p.name}</span><span>10 pistettä</span></div>
         ${stack(lvl, prof, 0, false, p.name + ': ' + listText(lvl, prof))}
+        ${biggestDiff(lvl, a, prof, p.name)}
         ${subLinks(`<button class="link" data-action="adopt" data-party="${sel}">Vaihda ${p.name}:n jakoon ja muokkaa sitä</button>`)}
       </section>
       ${tip('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01', used(lvl) ? 'Vertailu on tietoa, ei suositus. Sinun jakosi on yhtä arvokas, vaikka se ei muistuttaisi yhtäkään puoluetta.' : 'Jaa ensin pisteesi, niin näet, kuka on lähimpänä sinua.')}
@@ -427,6 +440,7 @@
         <div class="sum lockrow"><span>${svg(lockIcon, 'currentColor', 14)}Pakolliset menot (lukittu)</span><b>${eur(lockedTax(lvl))}</b></div>
         ${subLinks(`<button class="link" data-go="jako/${lvl}">Muokkaa jakoa</button>`)}
       </section>
+      ${state.confirmed[lvl] ? '' : `<p class="note center">Voit muuttaa jakoa vielä vahvistuksen jälkeen, ${DEMO.closes} asti.</p>`}
     </main>
     <div class="foot">
       ${state.confirmed[lvl]
@@ -484,17 +498,11 @@
       <p class="note sect">Osuudet äänestettävistä ${lvl === 'kunta' ? 'kunnan' : 'valtion'} veroista, 1 pallo = 10 %. Suurin ero nykyiseen: <b>${gap.c.name}</b> ${diff > 0 ? '+' : '−'}${pct(Math.abs(diff))}-yks.</p>
       ${youLine}
       <section class="card partc">
-        <h2 class="h2">Mitä enemmän äänestäjiä, sitä enemmän kansan tahto tulee näkyväksi</h2>
+        <h2 class="h2">Miten kansan budjetti lasketaan</h2>
         <div class="stack" role="img" aria-label="${pct(p * 100)} jakoi itse, ${pct((1 - p) * 100)} jaettiin puolueiden kautta"><i style="flex:${p};background:var(--green)"></i><i style="flex:${1 - p};background:#9CC596"></i></div>
-        <p><b>${Math.round(p * 100)} %</b> äänioikeutetuista jakoi itse. Muiden <b>${Math.round((1 - p) * 100)} %</b> jaettiin ${L.election} tuloksen mukaan.</p>
-        <p class="note">Siksi jokainen jako painaa: jokainen äänestäjä vähentää puolueiden osuutta.</p>
-      </section>
-      ${lockedCard(lvl, true)}
-      <section class="card">
-        <h2 class="h2">Äänestämättä jääneiden osuus puolueille</h2>
-        <div class="stack" role="img" aria-label="${Object.keys(L.parties).map(k => `${PARTIES[k].name} ${pct((1 - p) * L.parties[k].result)}`).join(', ')}">${Object.keys(L.parties).map(k => `<i style="flex:${L.parties[k].result};background:${PARTIES[k].color}"></i>`).join('')}</div>
+        <p><b>${Math.round(p * 100)} %</b> äänioikeutetuista jakoi itse. Muiden <b>${Math.round((1 - p) * 100)} %</b> jaettiin ${L.election} tuloksen mukaan puolueiden jaoilla:</p>
         <div class="legend">${Object.keys(L.parties).map(k => `<span><i style="background:${PARTIES[k].color}"></i>${PARTIES[k].name} ${pct((1 - p) * L.parties[k].result)}</span>`).join('')}</div>
-        <p class="note">Osuudet äänestettävistä veroeuroista (kuten yllä), jaettu ${L.election} tuloksen (${Object.keys(L.parties).map(k => k + ' ' + L.parties[k].result + ' %').join(', ')}) mukaan.</p>
+        <p class="note">Jokainen äänestäjä pienentää puolueiden kautta jaettavaa osuutta.</p>
       </section>`;
   }
 
@@ -513,6 +521,8 @@
       <button class="btn" data-go="jako/${lvl}">${used(lvl) ? 'Jatka jakoa' : 'Jaa verot'}</button>
     </div>`;
     }
+    // Toinen taso vielä vahvistamatta: alapalkki ohjaa jatkamaan sitä, jakaminen jää linkiksi.
+    const next = Object.keys(LEVELS).find(k => !state.confirmed[k]);
     return `${bar('Kansan budjetti ' + DEMO.year, '')}
     <main>
       ${seg(lvl, 'tulokset', k => state.confirmed[k])}
@@ -520,7 +530,9 @@
       <p class="note center">Nykyinen budjetti on vuoden ${DEMO.year - 1} talousarviosta. Kansan budjetti, osallistuminen ja puolueet ovat keksittyjä.</p>
     </main>
     <div class="foot">
-      <button class="btn" data-action="share" data-level="${lvl}">${svg(shareIcon, 'currentColor', 20)}Jaa oma jakosi</button>
+      ${next ? `<button class="btn" data-go="jako/${next}">${used(next) ? 'Jatka' : 'Aloita'} ${next === 'kunta' ? 'kunnan' : 'valtion'} jako${used(next) ? 'a' : ''}</button>
+      <button class="link footlink" data-action="share" data-level="${lvl}">Jaa oma jakosi</button>`
+        : `<button class="btn" data-action="share" data-level="${lvl}">${svg(shareIcon, 'currentColor', 20)}Jaa oma jakosi</button>`}
     </div>`;
   }
 
@@ -594,7 +606,7 @@
         <li><b>Turvallisuus ja puolustus:</b> puolustus-, sisä- ja oikeusministeriö (10,2 mrd €)</li>
         <li><b>Työ, elinkeinot ja asuminen:</b> työ- ja elinkeinoministeriö, maa- ja metsätalousministeriö sekä asumisen tuet (6,3 mrd €)</li>
         <li><b>Ympäristö ja ilmasto:</b> ympäristöministeriö ilman asumista (0,2 mrd €)</li>
-        <li><b>Kulttuuri, liikunta, nuoriso:</b> taide ja kulttuuri, liikunta, nuorisotyö ja Yleisradio (1,4 mrd €)</li>
+        <li><b>Kulttuuri, liikunta ja nuoriso:</b> taide ja kulttuuri, liikunta, nuorisotyö ja Yleisradio (1,4 mrd €)</li>
         <li><b>Kolmas sektori ja järjestöt:</b> sosiaali- ja terveysjärjestöjen avustukset (0,3 mrd €)</li>
         <li><b>Kansainvälinen toiminta:</b> ulkoministeriö, kehitysyhteistyö mukaan lukien (1,2 mrd €)</li>
         <li><b>Lukittu, 20,7 %:</b> valtion henkilöstön eläkkeet, kuntien valtionosuudet, valtionvelan korot, EU-jäsenmaksu, Ahvenanmaan siirrot sekä eduskunta, valtioneuvosto, verotus ja muu yleishallinto (19,0 mrd €)</li>
@@ -675,9 +687,8 @@
     if (!A) return;
     const { lvl, i, prev } = A, a = state.alloc[lvl], per = freeTax(lvl) / TOTAL;
     const half = v => Math.round(v * 2) / 2;
-    countUp(app.querySelector('.budget .left b'), TOTAL - sum(prev), left(lvl),
-      v => { v = half(v); return v ? `${num(v)} ${pisteWord(v)} jäljellä` : 'Kaikki jaettu!'; });
-    countUp(app.querySelectorAll('.cat .eur')[i], prev[i] * per, a[i] * per, eur);
+    if (left(lvl)) countUp(app.querySelector('.budget .rnum'), TOTAL - sum(prev), left(lvl), v => num(half(v)));
+    if (a[i]) countUp(app.querySelectorAll('.cat .eur')[i], prev[i] * per, a[i] * per, eur);
   }
 
   // ---------- saavutettavuus ----------

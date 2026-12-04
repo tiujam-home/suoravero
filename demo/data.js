@@ -53,7 +53,7 @@ const LEVELS = {
       { id: 'turva', name: 'Turvallisuus ja puolustus', icon: 'shield', c: 'teal' },
       { id: 'tyo', name: 'Työ, elinkeinot ja asuminen', icon: 'case', c: 'amber' },
       { id: 'ymparisto', name: 'Ympäristö ja ilmasto', icon: 'leaf', c: 'green' },
-      { id: 'kulttuuri', name: 'Kulttuuri, liikunta, nuoriso', icon: 'music', c: 'pink' },
+      { id: 'kulttuuri', name: 'Kulttuuri, liikunta ja nuoriso', icon: 'music', c: 'pink' },
       { id: 'jarjestot', name: 'Kolmas sektori ja järjestöt', icon: 'hands', c: 'orange' },
       { id: 'kv', name: 'Kansainvälinen toiminta', icon: 'globe', c: 'slate' },
     ],
