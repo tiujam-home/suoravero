@@ -24,16 +24,23 @@
   const app = document.getElementById('app');
 
   // ---------- tila ----------
+  const zeros = lvl => Array(LEVELS[lvl].cats.length).fill(0);
   const blank = () => ({
     tax: DEMO.defaultTax,
     taxOwn: false,
-    alloc: { valtio: Array(10).fill(0), kunta: Array(10).fill(0) },
+    alloc: { valtio: zeros('valtio'), kunta: zeros('kunta') },
     confirmed: { valtio: false, kunta: false },
     base: { valtio: null, kunta: null }, // puolue, jonka jaosta käyttäjä lähti liikkeelle
   });
   let state;
   try { state = Object.assign(blank(), JSON.parse(localStorage.getItem(STORE)) || {}); }
   catch (e) { state = blank(); }
+  // Jos sektorit ovat muuttuneet (esim. kunnan sektorit talousarvion ryhmiin), vanha jako ei enää sovi: aloitetaan alusta.
+  for (const l of Object.keys(LEVELS)) {
+    if (!Array.isArray(state.alloc[l]) || state.alloc[l].length !== LEVELS[l].cats.length) {
+      state.alloc[l] = zeros(l); state.confirmed[l] = false; state.base[l] = null;
+    }
+  }
   const ui = { cmp: {}, part: DEMO.participation };
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* demo */ } };
 
@@ -230,7 +237,7 @@
     const onAbout = location.hash.replace(/^#/, '') === 'tietoa';
     return `
       <div class="demobox">
-      <p class="demonote">Konseptidemo. Luvut ovat esimerkkejä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
+      <p class="demonote">Konseptidemo. Budjettiluvut ovat vuoden 2026 talousarvioista, puolueet ja tulokset keksittyjä.${COUNTER ? '<br>Käyttöä lasketaan nimettömästi, ilman evästeitä.' : ''}</p>
       ${ui.confirmReset ? `
       <div class="resetask" role="group" aria-labelledby="resetQ">
         <p id="resetQ">Nollataanko demo? Verosummasi ja molemmat jakosi poistetaan.</p>
@@ -280,8 +287,11 @@
       </section>`;
   };
 
-  // Nuoli rivin oikeassa yläkulmassa avaa sektorin lisätiedot (kääntyy alas, kun auki).
-  const infoIcon = svg('M9 6l6 6-6 6', 'currentColor', 20, 2.2);
+  // Koko otsikko avaa lisätiedot; pieni kärki nimen perässä vihjaa siitä. Kärki sidotaan viimeiseen sanaan, jotta se ei rivity yksin.
+  const nameWithCaret = name => {
+    const k = name.lastIndexOf(' ');
+    return `${name.slice(0, k + 1)}<span class="lastw">${name.slice(k + 1)}<span class="caret" aria-hidden="true">${svg('M6 9l6 6 6-6', 'currentColor', 16, 2.2)}</span></span>`;
+  };
   // Sektorin lisätiedot: kuvaus, osuus nykyisestä budjetista ja budjetin jakautuminen sektorin sisällä.
   // Paneeli on aina DOMissa ja avautuu animoiden (0fr → 1fr), jotta avaus ei hyppää.
   function catInfo(lvl, i, per) {
@@ -292,10 +302,10 @@
           <div class="catinfo${ui.info === i ? ' open' : ''}" id="ci-${i}"><div class="pclip"><div class="ciin">
             <p>${inf.d}</p>
             <p class="cinow">Nykyisessä budjetissa <b>${ptsTxt(cur)}</b> eli ${pct(cur * 10)} jaettavasta. Sinun veroistasi se olisi noin <b>${eur(cur * per)}</b>.</p>
-            <p class="cihd">Miten sektorin budjetti jakautuu</p>
+            <p class="cihd">${inf.hd || 'Miten sektorin budjetti jakautuu'}</p>
             <div class="cibar" aria-hidden="true">${inf.parts.map(([, v], k) => `<i style="flex:${v};background:${shade(k)}"></i>`).join('')}</div>
             <ul class="ciparts">${inf.parts.map(([n, v], k) => `<li><i style="background:${shade(k)}"></i><span>${n}</span><b>${v} %</b></li>`).join('')}</ul>
-            <p class="cinote">Suuntaa-antava esimerkkijako.</p>
+            <p class="cinote">${SOURCES[lvl]}</p>
           </div></div></div>`;
   }
   function allocate(lvl) {
@@ -317,9 +327,10 @@
       <section class="cats${ui.showCur ? '' : ' nocur'}">
         ${L.cats.map((c, i) => `
         <div class="cat ${a[i] ? '' : 'zero'}">
-          <span class="ic" style="--pc:${PALETTE[c.c].bar}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-          <span class="t"><b>${c.name}</b><span class="fig">${eur(a[i] * per)}<span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span></span>
-          <button class="cinfo" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}" aria-label="Lisätietoja: ${c.name}">${infoIcon}</button>
+          <button class="cathd" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}">
+            <span class="ic" style="--pc:${PALETTE[c.c].bar}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
+            <span class="t"><b>${nameWithCaret(c.name)}</b><span class="fig">${eur(a[i] * per)}<span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span><span class="visually-hidden">, lisätietoja sektorista</span></span>
+          </button>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä puoli pistettä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
             <output>${num(a[i])}</output>
@@ -488,7 +499,7 @@
   // Vastaukset ensimmäisiin kysymyksiin, joita demo herättää. Kuvaa demon todellista mallia.
   const FAQ = [
     ['Mikä tämä on?',
-      `Konseptidemo ajatuksesta, jossa jokainen voisi kertoa, mihin hänen verorahansa pitäisi käyttää. Jaat 10 pistettä valtion ja kunnan menoihin, ja kaikkien jaoista lasketaan kansan budjetti. Demo ei ole virallinen palvelu, ja sen luvut ovat esimerkkejä.`],
+      `Konseptidemo ajatuksesta, jossa jokainen voisi kertoa, mihin hänen verorahansa pitäisi käyttää. Jaat 10 pistettä valtion ja kunnan menoihin, ja kaikkien jaoista lasketaan kansan budjetti. Demo ei ole virallinen palvelu. Nykyisen budjetin luvut ovat valtion ja Tampereen vuoden 2026 talousarvioista, mutta puolueet, vaalitulokset ja muiden äänestäjien jaot ovat keksittyjä.`],
     ['Olisiko äänestys sitova?',
       `Ei nykyisellä lailla. Perustuslain mukaan valtion talousarviosta päättää eduskunta, ja kunnan talousarviosta päättää valtuusto. Ensimmäinen askel olisi neuvoa-antava äänestys, jonka tulos olisi päättäjien käytössä. Sitovuus vaatisi lainmuutoksia.`],
     ['Miten pisteistä tulee budjetti?',
@@ -496,7 +507,32 @@
     ['Painaako enemmän veroja maksavan ääni enemmän?',
       `Ei. Jokaisen jako painaa yhtä paljon, maksoi hän veroja paljon tai vähän: yksi ihminen, yksi ääni. Harkitsimme myös Ayn Randin ajattelua mukailevaa mallia, jossa ääni painaisi maksettujen verojen mukaan, eli jokainen päättäisi enemmän omista euroistaan. Valitsimme samanarvoisen painon, koska verojen mukainen paino olisi todennäköisesti perustuslain yhdenvertaisuusperiaatteen vastainen.`],
     ['Miksi kaikkea ei voi jakaa?',
-      `Osa menoista on maksettava joka tapauksessa, kuten velan korot ja sopimuksiin sidotut maksut. Ne on lukittu, ja pisteet jakavat vain loput. Demon lukittu osuus on yksinkertaistettu esimerkki: todellisuudessa suuri osa menoista on lakisääteisiä.`],
+      `Osa menoista on sidottu: velan korot, EU-jäsenmaksu, valtion henkilöstön eläkkeet ja hallinto. Ne on lukittu, ja pisteet jakavat vain loput. Valtion puolella lukittu on myös kunnille maksettava valtionosuus, koska kuntien menoista äänestetään kunnan puolella. Lakisääteisiä on paljon muitakin menoja, kuten kansaneläkkeet ja työttömyysturva, mutta niiden tasosta päätetään silti budjetissa, joten ne ovat jaettavissa.`],
+    ['Mistä luvut tulevat?',
+      `Valtion luvut ovat vuoden 2026 talousarviosta lisätalousarvioineen (valtiovarainministeriön ajantasainen yhdistelmä 5.11.2026, budjetti.vm.fi). Menoja on yhteensä 91,8 miljardia euroa. Talousarvion hallinnonalat ja luvut on ryhmitelty demon sektoreihin näin:</p>
+      <ul class="srclist">
+        <li><b>Terveys ja sote:</b> hyvinvointialueiden rahoitus sekä sairausvakuutuksen, terveydenhuollon tuen ja valvonnan menot (29,7 mrd €)</li>
+        <li><b>Sosiaaliturva ja eläkkeet:</b> kansan- ja yrittäjäeläkkeet, työttömyysturva, perhe-etuudet, asumistuki ja toimeentulotuki (11,9 mrd €)</li>
+        <li><b>Koulutus ja tutkimus:</b> opetus- ja kulttuuriministeriön koulutus, korkeakoulut, tutkimus ja opintotuki (8,2 mrd €)</li>
+        <li><b>Infrastruktuuri ja liikenne:</b> liikenne- ja viestintäministeriö ilman Yleisradiota (3,4 mrd €)</li>
+        <li><b>Turvallisuus ja puolustus:</b> puolustus-, sisä- ja oikeusministeriö (10,2 mrd €)</li>
+        <li><b>Työ, elinkeinot ja asuminen:</b> työ- ja elinkeinoministeriö, maa- ja metsätalousministeriö sekä asumisen tuet (6,3 mrd €)</li>
+        <li><b>Ympäristö ja ilmasto:</b> ympäristöministeriö ilman asumista (0,2 mrd €)</li>
+        <li><b>Kulttuuri, liikunta, nuoriso:</b> taide ja kulttuuri, liikunta, nuorisotyö ja Yleisradio (1,4 mrd €)</li>
+        <li><b>Kolmas sektori ja järjestöt:</b> sosiaali- ja terveysjärjestöjen avustukset (0,3 mrd €)</li>
+        <li><b>Kansainvälinen toiminta:</b> ulkoministeriö, kehitysyhteistyö mukaan lukien (1,2 mrd €)</li>
+        <li><b>Lukittu, 20,7 %:</b> valtion henkilöstön eläkkeet, kuntien valtionosuudet, valtionvelan korot, EU-jäsenmaksu, Ahvenanmaan siirrot sekä eduskunta, valtioneuvosto, verotus ja muu yleishallinto (19,0 mrd €)</li>
+      </ul>
+      <p>Kunnan luvut ovat Tampereen vuoden 2026 talousarviosta. Ne ovat nettomenoja eli sitä osaa menoista, joka katetaan veroilla ja valtionosuuksilla, ei asiakasmaksuilla tai lipputuloilla. Sektorit noudattavat talousarvion lautakuntia ja palveluryhmiä, koska talousarvio ei erittele menoja tarkemmin:</p>
+      <ul class="srclist">
+        <li><b>Päiväkodit ja esiopetus</b> (188,8 milj. €) ja <b>Peruskoulut</b> (236,7 milj. €): kasvatus- ja opetuslautakunta</li>
+        <li><b>Lukiot, työllisyys ja elinkeinot</b> (149,8 milj. €): elinvoima- ja osaamislautakunta ilman valtion rahoittamaa ammatillista koulutusta</li>
+        <li><b>Kirjastot, museot ja kulttuuri</b> (69,2 milj. €) ja <b>Liikunta ja nuoriso</b> (55,0 milj. €): kulttuuri- ja vapaa-aikalautakunta</li>
+        <li><b>Kadut, puistot ja kaupunkiympäristö</b> (54,2 milj. €): yhdyskuntalautakunta</li>
+        <li><b>Joukkoliikenne</b> (38,0 milj. €): kaupungin osuus Nyssen ja raitiotien kustannuksista</li>
+        <li><b>Lukittu, 18,7 %:</b> konsernihallinto ja yhteiset menot sekä lainojen korot (182 milj. €)</li>
+      </ul>
+      <p>Pois on jätetty pienet kaupunkikehityksen ohjelmat sekä asunto- ja kiinteistöpalvelut, joiden kulut näkyvät jo muiden palvelujen tilavuokrissa. Ryhmittely on tulkinta, ja moni meno sopisi useampaan sektoriin. Euromäärät omista veroistasi ovat edelleen esimerkkejä: valtion ja kunnan osuus veroistasi riippuu tuloistasi ja kotikunnastasi.`],
     ['Kuka voisi äänestää?',
       `Äänioikeutetut, vahvasti tunnistautuneina esimerkiksi Suomi.fi-tunnistuksella. Näin jokaisella on yksi ääni tasoa kohden. Kuten vaaleissa, ääni ei saisi olla yhdistettävissä äänestäjään.`],
     ['Miksi puolueet ovat mukana?',
@@ -620,7 +656,7 @@
       case 'share': track('jaa'); shareMine(el.dataset.level); break;
       case 'share-demo': track('jaa'); shareDemo(); break;
       case 'clear-base':
-        state.alloc[lvl] = Array(10).fill(0); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
+        state.alloc[lvl] = zeros(lvl); state.base[lvl] = null; state.confirmed[lvl] = false; save(); render();
         focusHeading(); toast('Jako tyhjennetty'); break;
       // Nollaus pyyhkii kaikki jaot, joten se kysytään ensin sivulla itsellään.
       // (Selaimen confirm() ei toimi kaikissa upotuksissa, esim. Clauden artefaktissa se palauttaa heti false.)
@@ -644,7 +680,7 @@
       case 'cat-info': {
         const i = +el.dataset.i;
         ui.info = ui.info === i ? undefined : i;
-        app.querySelectorAll('.cinfo').forEach(b => {
+        app.querySelectorAll('.cathd').forEach(b => {
           const o = +b.dataset.i === ui.info;
           b.setAttribute('aria-expanded', o);
           document.getElementById('ci-' + b.dataset.i).classList.toggle('open', o);
