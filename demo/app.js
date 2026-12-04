@@ -42,6 +42,22 @@
     }
   }
   const ui = { cmp: {}, part: DEMO.participation };
+  // Mikroanimaatiot: näkymä piirretään aina kokonaan, joten muutos välitetään piirrolle tässä
+  // ({ lvl, i, prev = jako ennen muutosta }). Piirto merkitsee muuttuneet osat, runAnim hoitaa luvut.
+  let anim = null;
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Luku rullaa vanhasta uuteen (ease-out). fmt muotoilee välivaiheet.
+  function countUp(el, from, to, fmt, dur = 350) {
+    if (!el || from === to || reduced()) return;
+    const t0 = performance.now();
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fmt(from + (to - from) * e);
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = fmt(from);
+    requestAnimationFrame(step);
+  }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* demo */ } };
 
   // ---------- apurit ----------
@@ -66,23 +82,27 @@
   const logo = size => {
     const colors = ['#006600', '#006600', '#006600', '#3F8A3A', '#3F8A3A', '#E3C65A', '#E3C65A', '#CCDFCC', '#CCDFCC', '#CCDFCC'];
     const p = (deg) => { const a = (deg - 90) * Math.PI / 180; return `${(32 + 17 * Math.cos(a)).toFixed(2)} ${(32 + 17 * Math.sin(a)).toFixed(2)}`; };
-    const segs = colors.map((c, i) => `<path d="M${p(i * 36 + 3.5)}A17 17 0 0 1 ${p(i * 36 + 32.5)}" fill="none" stroke="${c}" stroke-width="9"/>`).join('');
+    const segs = colors.map((c, i) => `<path style="--i:${i}" d="M${p(i * 36 + 3.5)}A17 17 0 0 1 ${p(i * 36 + 32.5)}" fill="none" stroke="${c}" stroke-width="9"/>`).join('');
     return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#F3F7F1"/>${segs}<circle cx="32" cy="32" r="5" fill="#006600"/></svg>`;
   };
   // Pisteympyrä: kymmenen siivua kuten logossa, jaetut pisteet kategorioiden väreissä.
   // mini: etusivun laatan pieni rengas. Siivut samat, keskellä vain jaettujen pisteiden määrä tai vahvistuksen rasti.
   // Kymmenen siivun kehä annetusta jaosta (käyttäjän tai puolueen), viewBox 0 0 100 100.
-  const ringSegs = (lvl, a) => {
+  // prev: jako ennen muutosta; siivut, joiden väri muuttui (ja jotka eivät tyhjentyneet), piirtyvät kehää pitkin.
+  const ringSegs = (lvl, a, prev) => {
     const cats = LEVELS[lvl].cats;
     // Jokainen siivu on kaksi puolikasta, koska pisteitä jaetaan puolen pisteen tarkkuudella.
-    const fills = cats.flatMap((c, i) => Array(Math.round(a[i] / STEP)).fill(PALETTE[c.c].bar));
+    const fillsOf = arr => cats.flatMap((c, i) => Array(Math.round(arr[i] / STEP)).fill(PALETTE[c.c].bar));
+    const fills = fillsOf(a), was = prev ? fillsOf(prev) : null;
+    const changed = h => !!(was && fills[h] && was[h] !== fills[h]);
     const p = deg => { const t = (deg - 90) * Math.PI / 180; return `${(50 + 38 * Math.cos(t)).toFixed(2)} ${(50 + 38 * Math.sin(t)).toFixed(2)}`; };
     // Kymmenen siivua ilman väliviivaa puolikkaiden välissä: yhtenäinen siivu piirretään yhtenä kaarena,
     // ja vain eriväriset puolikkaat jaetaan kahdeksi kaareksi (puolikas täyttö näkyy silti).
-    const arc = (s, e, c) => `<path d="M${p(s)}A38 38 0 0 1 ${p(e)}" fill="none" stroke="${c}" stroke-width="14"/>`;
+    const arc = (s, e, c, i, draw) => `<path${draw ? ' class="draw"' : ''} style="--i:${i}" pathLength="1" d="M${p(s)}A38 38 0 0 1 ${p(e)}" fill="none" stroke="${c}" stroke-width="14"/>`;
     return Array.from({ length: TOTAL }, (_, i) => {
       const s = i * 36 + 3, e = s + 30, c1 = fills[2 * i] || '#E4E9E2', c2 = fills[2 * i + 1] || '#E4E9E2';
-      return c1 === c2 ? arc(s, e, c1) : arc(s, s + 15.4, c1) + arc(s + 15, e, c2);
+      return c1 === c2 ? arc(s, e, c1, i, changed(2 * i) || changed(2 * i + 1))
+        : arc(s, s + 15.4, c1, i, changed(2 * i)) + arc(s + 15, e, c2, i, changed(2 * i + 1));
     }).join('');
   };
   // Puolueen pallo logon tapaan: kehällä puolueen jako, keskellä sen kategorian väri, jolle puolue antoi eniten pisteitä.
@@ -91,8 +111,9 @@
     return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${ringSegs(lvl, prof)}<circle cx="50" cy="50" r="23" fill="${PALETTE[LEVELS[lvl].cats[top].c].bar}"/></svg>`;
   };
   const pointRing = (lvl, size, mini) => {
-    const r = left(lvl), segs = ringSegs(lvl, state.alloc[lvl]);
-    const check = `<circle cx="50" cy="50" r="20" fill="#006600"/><path d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const prev = !mini && anim && anim.lvl === lvl ? anim.prev : null;
+    const r = left(lvl), segs = ringSegs(lvl, state.alloc[lvl], prev);
+    const check = `<circle class="chkc" cx="50" cy="50" r="20" fill="#006600"/><path class="chk" pathLength="1" d="M41 50.5l6 6 12-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
     if (mini) {
       const u = used(lvl);
       // Vahvistetussa kehässä ei rastia (se peittäisi jaon värit); rasti näkyy jo rivin numeropallossa.
@@ -104,7 +125,9 @@
     const center = r
       ? `<text x="50" y="52" text-anchor="middle" font-size="${Number.isInteger(r) ? 26 : 21}" font-weight="700" fill="#1F2A1F">${num(r)}</text><text x="50" y="66" text-anchor="middle" font-size="10" fill="#5E665E">jäljellä</text>`
       : check;
-    return `<svg class="ring" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
+    // Viimeinen piste jaettu tällä muutoksella: kehä välähtää kerran ympäri.
+    const full = prev && sum(prev) < TOTAL && !r;
+    return `<svg class="ring${full ? ' full' : ''}" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${segs}${center}</svg>`;
   };
   const brand = (title, small) => `<header class="appbar brandbar"><div class="mark">${logo(64)}</div><div class="name">${title}${small ? `<small>${small}</small>` : ''}</div></header>`;
   const bar = (title, back) => `<header class="appbar">${backBtn(back)}<h1 class="title" tabindex="-1">${title}</h1></header>`;
@@ -266,13 +289,15 @@
   const ptsTxt = n => n.toLocaleString('fi-FI') + ' p';
   // Yhteinen pallorivi jako- ja tulosnäkymälle. fill voi olla murtoluku (tuloksissa), viimeinen pallo täyttyy osittain.
   // you: tuloksissa oman jaon kohta pystyviivana pallojen päällä.
-  const dots = (fill, ghost, pal, you) => `<span class="pts" aria-hidden="true">
+  // prev: jakosivulla edellinen arvo, jolloin juuri täyttyneet pallot saavat pop-animaation.
+  const dots = (fill, ghost, pal, you, prev) => `<span class="pts" aria-hidden="true">
       <span class="ghost" style="width:calc(${ghost} * (var(--d) + 3px) + 1.5px);background:${pal.bg};border-color:${pal.bar}"></span>
       ${you === undefined ? '' : `<span class="you" style="left:calc(${you} * (var(--d) + 3px) + 1.5px)"></span>`}
       ${Array.from({ length: TOTAL }, (_, k) => {
         const f = Math.max(0, Math.min(1, fill - k));
-        if (f >= 0.999) return `<i style="background:${pal.bar};box-shadow:none"></i>`;
-        if (f > 0.05) return `<i style="background:linear-gradient(90deg,${pal.bar} ${f * 100}%,transparent ${f * 100}%)"></i>`;
+        const cls = `f${prev !== undefined && f > Math.max(0, Math.min(1, prev - k)) ? ' pop' : ''}`;
+        if (f >= 0.999) return `<i class="${cls}" style="--k:${k};background:${pal.bar};box-shadow:none"></i>`;
+        if (f > 0.05) return `<i class="${cls}" style="--k:${k};background:linear-gradient(90deg,${pal.bar} ${f * 100}%,transparent ${f * 100}%)"></i>`;
         return '<i></i>';
       }).join('')}
     </span>`;
@@ -335,7 +360,7 @@
         <div class="cat ${a[i] ? '' : 'zero'}">
           <button class="cathd" data-action="cat-info" data-i="${i}" aria-expanded="${ui.info === i}" aria-controls="ci-${i}">
             <span class="ic" style="--pc:${PALETTE[c.c].bar}">${svg(ICONS[c.icon], PALETTE[c.c].fg)}</span>
-            <span class="t"><b>${nameWithCaret(c.name)}</b><span class="fig">${eur(a[i] * per)}<span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span><span class="visually-hidden">, lisätietoja sektorista</span></span>
+            <span class="t"><b>${nameWithCaret(c.name)}</b><span class="fig"><span class="eur">${eur(a[i] * per)}</span><span class="nw"> · nyt ${ptsTxt(L.current[i])}</span></span><span class="visually-hidden">, lisätietoja sektorista</span></span>
           </button>
           <span class="step">
             <button data-dec="${i}" ${a[i] ? '' : 'disabled'} aria-label="Vähennä puoli pistettä: ${c.name}">${svg('M6 12h12', 'currentColor', 14, 2.6)}</button>
@@ -343,7 +368,7 @@
             <button class="p${r ? '' : ' full'}" data-inc="${i}" aria-label="Lisää puoli pistettä: ${c.name}">${svg('M12 6v12M6 12h12', 'currentColor', 14, 2.6)}</button>
           </span>
           <span class="ghostrow tap" data-dots="${i}" role="img" aria-label="${c.name}: sinä ${ptsTxt(a[i])}${ui.showCur ? `, nykyinen budjetti ${ptsTxt(L.current[i])}` : ''}">
-            ${dots(a[i], L.current[i], PALETTE[c.c])}
+            ${dots(a[i], L.current[i], PALETTE[c.c], undefined, anim && anim.lvl === lvl && anim.i === i ? anim.prev[i] : undefined)}
           </span>
           ${catInfo(lvl, i, per)}
         </div>`).join('')}
@@ -355,7 +380,7 @@
     </main>
     <div class="foot">
       ${r ? `<button class="btn" disabled>Jaa vielä ${num(r)} ${pisteWord(r)}</button>`
-          : `<button class="btn" data-go="vahvista/${lvl}">Jatka vahvistukseen</button>`}
+          : `<button class="btn${anim && anim.lvl === lvl && sum(anim.prev) < TOTAL ? ' enable' : ''}" data-go="vahvista/${lvl}">Jatka vahvistukseen</button>`}
     </div>`;
   }
 
@@ -483,7 +508,7 @@
     const youLine = `
       <section class="card yousum">
         <h2 class="h2">Sinun jakosi ja kansan budjetti</h2>
-        <p class="simrow"><span>Samankaltaisuus</span><b>${similarity(mine, final)} %</b></p>
+        <p class="simrow"><span>Samankaltaisuus</span><b data-sim="${similarity(mine, final)}">${similarity(mine, final)} %</b></p>
         ${more.you - more.pts >= 0.5 ? `<p class="sum"><span>Painotit muita enemmän</span><b>${more.c.name} +${pp(more)}</b></p>` : ''}
         ${less.you - less.pts <= -0.5 ? `<p class="sum"><span>Painotit muita vähemmän</span><b>${less.c.name} −${pp(less)}</b></p>` : ''}
         <p class="note">Demossa muiden jaot ovat keksittyjä, joten yksittäinen ääni ei liikuta kansan budjetin lukuja.</p>
@@ -493,8 +518,8 @@
       <h2 class="h2 sect">Mihin kansa jakoi ${lvl === 'kunta' ? 'kunnan' : 'valtion'} verot</h2>
       <p class="cats-hint"><span><i class="dot"></i>Kansan budjetti</span><span><i class="gh"></i>Nykyinen (${DEMO.year - 1})</span><span><i class="youk"></i>Sinun jakosi</span></p>
       <section class="cats">
-        ${rows.map(r => `
-        <div class="cat res">
+        ${rows.map((r, ri) => `
+        <div class="cat res" style="--r:${ri}">
           <span class="ic" style="--pc:${PALETTE[r.c.c].bar}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
           <span class="t"><b>${r.c.name}</b></span>
           <span class="rv">${pct(r.pts * 10)}</span>
@@ -573,8 +598,8 @@
       </section>
       <h2 class="h2 sect">Jaettu jako vs. nykyinen</h2>
       <section class="cats">
-        ${rows.map(r => `
-        <div class="cat res">
+        ${rows.map((r, ri) => `
+        <div class="cat res" style="--r:${ri}">
           <span class="ic" style="--pc:${PALETTE[r.c.c].bar}">${svg(ICONS[r.c.icon], PALETTE[r.c.c].fg)}</span>
           <span class="t"><b>${r.c.name}</b></span>
           <span class="rv">${pct(r.v * 10)}</span>
@@ -665,6 +690,15 @@
     const [view, lvl, code] = location.hash.replace(/^#/, '').split('-');
     const fn = routes[view];
     app.innerHTML = view === 'tietoa' ? about() : fn && LEVELS[lvl] ? fn(lvl, code) : home();
+    // Logo pyörähtää paikalleen vain ensimmäisellä piirrolla, samankaltaisuus laskee nollasta ylös.
+    const bb = app.querySelector('.brandbar');
+    if (bb && !ui.logoShown) bb.classList.add('logo-in');
+    ui.logoShown = true;
+    // Sisääntuloanimaatiot (tulokset, kiitos) vain kun näkymä vaihtuu, ei saman näkymän uudelleenpiirrossa.
+    const fresh = location.hash !== ui.lastHash; ui.lastHash = location.hash;
+    app.classList.toggle('enter', fresh);
+    const sim = app.querySelector('[data-sim]');
+    if (sim && fresh) countUp(sim, 0, +sim.dataset.sim, v => Math.round(v) + ' %', 700);
     if (view === 'jaettu' && LEVELS[lvl]) trackOnce('jaettu');
     if (view === 'tietoa') trackOnce('tietoa');
     if (view === 'vertailu' && LEVELS[lvl]) trackOnce('vertailu');
@@ -683,6 +717,17 @@
     t.classList.toggle('low', !app.querySelector('.foot'));
     t.textContent = msg; t.classList.add('show');
     clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // Jakosivun luvut rullaavat edellisestä arvosta uuteen (näkymä on jo piirretty uusilla arvoilla).
+  function runAnim() {
+    const A = anim; anim = null;
+    if (!A) return;
+    const { lvl, i, prev } = A, a = state.alloc[lvl], per = freeTax(lvl) / TOTAL;
+    const half = v => Math.round(v * 2) / 2;
+    countUp(app.querySelector('.budget .left b'), TOTAL - sum(prev), left(lvl),
+      v => { v = half(v); return v ? `${num(v)} ${pisteWord(v)} jäljellä` : 'Kaikki jaettu!'; });
+    countUp(app.querySelectorAll('.cat .eur')[i], prev[i] * per, a[i] * per, eur);
   }
 
   // ---------- saavutettavuus ----------
@@ -746,7 +791,8 @@
     }
     if (v === a[i]) return;
     if (!used(lvl)) trackOnce('aloitettu_' + lvl);
-    a[i] = v; state.confirmed[lvl] = false; save(); render();
+    anim = { lvl, i, prev: a.slice() };
+    a[i] = v; state.confirmed[lvl] = false; save(); render(); runAnim();
     announce(lvl, i);
     if (!left(lvl)) toast('Kaikki 10 pistettä jaettu');
   }
@@ -763,14 +809,15 @@
       // Täynnä: kerrotaan miten pistettä siirretään sen sijaan, että nappi olisi vain pois käytöstä.
       if (left(lvl) < STEP) { const m = 'Kaikki pisteet on jaettu. Vähennä ensin toisesta kohteesta, niin voit siirtää pisteen tänne.'; toast('Vähennä ensin toisesta kohteesta'); sr(m); return; }
       if (!used(lvl)) trackOnce('aloitettu_' + lvl);
-      state.alloc[lvl][i] += STEP; state.confirmed[lvl] = false; save(); render();
+      anim = { lvl, i, prev: state.alloc[lvl].slice() };
+      state.alloc[lvl][i] += STEP; state.confirmed[lvl] = false; save(); render(); runAnim();
       keepFocus('inc', 'dec', i); announce(lvl, i);
       if (!left(lvl)) toast('Kaikki 10 pistettä jaettu');
       return;
     }
     if (el.dataset.dec !== undefined) {
       const i = +el.dataset.dec;
-      if (state.alloc[lvl][i] > 0) { state.alloc[lvl][i] = Math.max(0, state.alloc[lvl][i] - STEP); state.confirmed[lvl] = false; save(); render(); keepFocus('dec', 'inc', i); announce(lvl, i); }
+      if (state.alloc[lvl][i] > 0) { anim = { lvl, i, prev: state.alloc[lvl].slice() }; state.alloc[lvl][i] = Math.max(0, state.alloc[lvl][i] - STEP); state.confirmed[lvl] = false; save(); render(); runAnim(); keepFocus('dec', 'inc', i); announce(lvl, i); }
       return;
     }
     switch (el.dataset.action) {

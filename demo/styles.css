@@ -426,3 +426,36 @@ h1[tabindex="-1"]:focus{outline:none}
 .partc .stack{height:14px;border-radius:99px}
 .partc p{margin:10px 0 0;font-size:16px}
 .partc .note{margin-top:6px;font-size:16px}
+
+/* ---------- Mikroanimaatiot (vain kun liikettä ei ole rajattu) ---------- */
+.toast{transition:opacity .2s,transform .4s cubic-bezier(.34,1.56,.64,1)}
+@media (prefers-reduced-motion:no-preference){
+  /* Painallus */
+  .btn,.step button{transition:transform .12s ease-out,background .15s}
+  .btn:not(:disabled):active,.step button:not(:disabled):active{transform:scale(.94)}
+  .btn:not(:disabled):active{transform:scale(.97)}
+  /* Juuri täyttynyt pallo pompahtaa */
+  .pts i.pop{animation:pop .32s cubic-bezier(.34,1.8,.64,1)}
+  @keyframes pop{0%{transform:scale(.55)}100%{transform:scale(1)}}
+  /* Muuttunut kehän siivu piirtyy kaarta pitkin */
+  .ring path.draw{stroke-dasharray:1;animation:draw .35s ease-out both}
+  @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  /* 10/10: kehä välähtää kierroksen ympäri, rasti piirtyy ja alapalkin nappi syttyy */
+  .ring.full path:not(.chk){animation:flash .5s ease-out calc(var(--i) * 45ms) both}
+  @keyframes flash{0%,100%{filter:none}40%{filter:brightness(1.35) saturate(1.2)}}
+  .ring.full .chkc,.enter .donec .chkc{transform-box:fill-box;transform-origin:center;animation:chkc .35s cubic-bezier(.34,1.56,.64,1) .2s both}
+  .ring.full .chk,.enter .donec .chk{stroke-dasharray:1;animation:draw .3s ease-out .45s both}
+  @keyframes chkc{from{transform:scale(0)}to{transform:scale(1)}}
+  .foot .btn.enable{animation:enable .45s ease-out}
+  @keyframes enable{from{background:var(--green-200);color:var(--green-700);box-shadow:none}}
+  /* Kiitosnäkymä: siivut ilmestyvät vuorotellen */
+  .enter .donec .ring path:not(.chk){stroke-dasharray:1;animation:draw .3s ease-out calc(var(--i) * 40ms) both}
+  /* Tulokset: pallot täyttyvät rivi kerrallaan ja oma merkki liukuu paikalleen */
+  .enter .res .pts i.f{animation:fillin .3s ease-out calc(var(--r) * 60ms + var(--k) * 25ms) both}
+  @keyframes fillin{from{transform:scale(.4);opacity:0}}
+  .enter .res .pts .you{animation:youin .5s cubic-bezier(.22,1,.36,1) calc(var(--r) * 60ms + 250ms) both}
+  @keyframes youin{from{left:1.5px;opacity:0}}
+  /* Etusivun logo: siivut pyörähtävät paikalleen ensimmäisellä latauksella */
+  .brandbar.logo-in .mark path{transform-box:view-box;transform-origin:32px 32px;animation:spinin .55s cubic-bezier(.22,1,.36,1) calc(var(--i) * 40ms) both}
+  @keyframes spinin{from{transform:rotate(-90deg) scale(.6);opacity:0}}
+}
