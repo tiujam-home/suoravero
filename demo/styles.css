@@ -235,12 +235,16 @@ main{flex:1;padding:8px 18px 20px;display:flex;flex-direction:column;gap:16px}
 .cat .t b{display:block;font-size:16px;font-weight:600;line-height:1.25;margin-bottom:2px}
 .cat .t .fig{display:block;font-size:16px;color:var(--ink-2)}
 /* Rivi: kuvake, nimi ja stepperi ylhäällä; sinä vs nyt -palkit koko leveydellä alla */
-.cats .cat{display:grid;grid-template-columns:34px minmax(0,1fr) auto;row-gap:8px}
+.cats .cat{display:grid;grid-template-columns:minmax(0,1fr) auto;row-gap:8px;position:relative;overflow:hidden;padding-left:20px}
+/* Sektorin kuvake on iso ja himmeä taustaelementti, joka rajautuu rivin vasempaan reunaan: teksti ja pallot saavat koko leveyden. */
+.cats .cat .ic{position:absolute;left:-26px;top:10px;width:auto;height:auto;border-radius:0;background:none !important;opacity:.14;pointer-events:none}
+.cats .cat .ic svg{width:76px;height:76px}
+.cats .cat > :not(.ic){position:relative}
 /* Haamupisteet: omat pisteet täytettyinä palloina, nykyinen osuus haaleana alueena niiden takana */
 .cat.res .rv{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .h2.sect{margin:6px 6px -2px}
 .note.sect{margin:0 6px}
-.ghostrow{grid-column:2/4;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ghostrow{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .pts{position:relative;display:flex;gap:4px;padding:3px;flex:0 0 auto}
 .pts i{position:relative;width:13px;height:13px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 1.5px #879185;display:block;transition:background .15s}
 .pts .ghost{position:absolute;left:0;top:0;bottom:0;border-radius:99px;border:1.5px dashed;opacity:.9}
